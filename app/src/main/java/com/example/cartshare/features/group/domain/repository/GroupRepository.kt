@@ -1,0 +1,24 @@
+package com.example.cartshare.features.group.domain.repository
+
+import com.example.cartshare.core.domain.model.User
+import com.example.cartshare.features.group.domain.model.Group
+
+interface GroupRepository {
+    suspend fun createGroup(name: String): Group
+
+    suspend fun deleteGroup(groupId: String)
+
+    suspend fun addUser(
+        groupId: String,
+        user: User,
+    )
+
+    suspend fun removeUser(
+        groupId: String,
+        userId: String,
+    )
+
+    suspend fun getGroupById(groupId: String): Group?
+
+    suspend fun getAllGroups(): List<Group>
+}
