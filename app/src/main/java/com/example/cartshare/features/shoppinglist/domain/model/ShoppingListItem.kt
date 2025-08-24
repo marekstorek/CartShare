@@ -1,6 +1,8 @@
-package com.example.cartshare.features.group.domain.model
+package com.example.cartshare.features.shoppinglist.domain.model
 
 import com.example.cartshare.core.domain.model.User
+import com.example.cartshare.features.product.domain.model.MeasurementType
+import com.example.cartshare.features.product.domain.model.Product
 import java.time.Instant
 
 data class ShoppingListItem(
@@ -16,5 +18,5 @@ data class ShoppingListItem(
     val addedAt: Instant,
     val purchasedAt: Instant?,
     val urgent: Boolean,
-    val optional: Boolean
+    val optional: Boolean,
 )

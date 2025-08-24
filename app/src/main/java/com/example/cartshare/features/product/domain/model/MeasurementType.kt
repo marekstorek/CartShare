@@ -1,4 +1,4 @@
-package com.example.cartshare.features.group.domain.model
+package com.example.cartshare.features.product.domain.model
 
 data class MeasurementType(
     val id: String,
