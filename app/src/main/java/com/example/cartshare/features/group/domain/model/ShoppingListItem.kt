@@ -1,4 +1,4 @@
-package com.example.cartshare.features.shoppinglist.domain.model
+package com.example.cartshare.features.group.domain.model
 
 import com.example.cartshare.core.domain.model.User
 import com.example.cartshare.features.product.domain.model.MeasurementType
