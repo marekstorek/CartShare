@@ -1,4 +1,4 @@
-package com.example.cartshare
+package com.example.cartshare.core.presentation
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -10,7 +10,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import com.example.cartshare.ui.theme.CartShareTheme
+import com.example.cartshare.core.ui.theme.CartShareTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {

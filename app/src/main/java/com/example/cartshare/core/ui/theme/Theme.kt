@@ -1,4 +1,4 @@
-package com.example.cartshare.ui.theme
+package com.example.cartshare.core.ui.theme
 
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
