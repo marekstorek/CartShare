@@ -10,6 +10,8 @@ import com.example.cartshare.features.group.data.model.ShoppingListItemDto
 import com.example.cartshare.features.group.domain.model.Group
 import com.example.cartshare.features.group.domain.model.ShoppingListItem
 import com.example.cartshare.features.group.domain.repository.GroupRepository
+import com.example.cartshare.features.product.domain.repository.MeasurementTypeRepository
+import com.example.cartshare.features.product.domain.repository.ProductRepository
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.async
@@ -19,6 +21,8 @@ import kotlinx.coroutines.tasks.await
 class GroupRepositoryImpl(
     private val firestore: FirebaseFirestore,
     private val userRepository: UserRepository,
+    private val productRepository: ProductRepository,
+    private val measurementTypeRepository: MeasurementTypeRepository,
 ) : GroupRepository {
     private val groups = firestore.collection("groups")
 
@@ -83,16 +87,9 @@ class GroupRepositoryImpl(
 
     override suspend fun getGroupShoppingListItems(groupId: String): List<ShoppingListItem> {
         val snapshot = groups.document(groupId).collection("shoppingList").get().await()
-        return snapshot.documents.mapNotNull {
-            val dto = it.toObject(ShoppingListItemDto::class.java)
-            // TODO fetch properly
-            dto?.toShoppingListItem(
-                product = null,
-                addedByUser = User(id = "", name = "", photoUrl = null, email = "", fcmToken = null, friendsIds = emptyList()),
-                purchasedByUser = null,
-                measurementType = null,
-            )
-        }
+        val dtoList = snapshot.documents.mapNotNull { it.toObject(ShoppingListItemDto::class.java) }
+
+        return resolveGroupShoppingList(dtoList)
     }
 
     override suspend fun addShoppingListItem(
@@ -134,7 +131,46 @@ class GroupRepositoryImpl(
             )
         }
 
-    private suspend fun resolveGroupShoppingList(): List<ShoppingListItem> {
-        return emptyList()
-    }
+    private suspend fun resolveGroupShoppingList(dtoList: List<ShoppingListItemDto>): List<ShoppingListItem> =
+        coroutineScope {
+            val productsIds = dtoList.mapNotNull { it.productId }.distinct()
+            val measurementTypesIds = dtoList.mapNotNull { it.measurementTypeId }.distinct()
+            val usersIds =
+                dtoList.flatMap {
+                    listOfNotNull(it.addedByUserId, it.purchasedByUserId)
+                }.distinct()
+
+            val usersDeferred =
+                usersIds.map {
+                    async { userRepository.getUserById(it) }
+                }
+            val measurementTypeDeferred =
+                measurementTypesIds.map {
+                    async { measurementTypeRepository.getMeasurementTypeById(it) }
+                }
+            val productDeferred =
+                productsIds.map {
+                    async { productRepository.getProductById(it) }
+                }
+
+            val products = productDeferred.mapNotNull { it.await() }
+            val measurementTypes = measurementTypeDeferred.mapNotNull { it.await() }
+            val users = usersDeferred.mapNotNull { it.await() }
+
+            val listItems =
+                dtoList.map { dto ->
+                    val product = products.find { dto.productId == it.id }
+                    val measurementType = measurementTypes.find { dto.measurementTypeId == it.id }
+                    val addedByUser = users.find { dto.addedByUserId == it.id } ?: throw IllegalStateException("Added by user not found")
+                    val purchasedByUser = users.find { dto.purchasedByUserId == it.id }
+
+                    dto.toShoppingListItem(
+                        product = product,
+                        addedByUser = addedByUser,
+                        purchasedByUser = purchasedByUser,
+                        measurementType = measurementType,
+                    )
+                }
+            return@coroutineScope listItems
+        }
 }
