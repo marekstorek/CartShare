@@ -1,6 +1,7 @@
 package com.example.cartshare.features.group.data.repository
 
 import com.example.cartshare.core.domain.model.User
+import com.example.cartshare.core.domain.repository.UserRepository
 import com.example.cartshare.features.group.data.mapper.toGroup
 import com.example.cartshare.features.group.data.mapper.toShoppingListItem
 import com.example.cartshare.features.group.data.mapper.toShoppingListItemDto
@@ -11,27 +12,36 @@ import com.example.cartshare.features.group.domain.model.ShoppingListItem
 import com.example.cartshare.features.group.domain.repository.GroupRepository
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.tasks.await
 
-class GroupRepositoryImpl(firestore: FirebaseFirestore) : GroupRepository {
-
+class GroupRepositoryImpl(
+    private val firestore: FirebaseFirestore,
+    private val userRepository: UserRepository,
+) : GroupRepository {
     private val groups = firestore.collection("groups")
 
-    override suspend fun createGroup(name: String): Group {
+    override suspend fun createGroup(
+        name: String,
+        ownerId: String,
+    ): Group {
         val groupId = groups.document().id
-        val groupDto = GroupDto(
-            id = groupId,
-            name = name,
-            membersIds = emptyList(),
-            inviteCode = "", // TODO generateInviteCode(),
-            ownerId = "" // TODO pass current user id
-        )
+        val groupDto =
+            GroupDto(
+                id = groupId,
+                name = name,
+                membersIds = listOf(ownerId),
+                inviteCode = generateInviteCode(),
+                ownerId = ownerId,
+            )
         groups.document(groupId).set(groupDto).await()
-        // TODO fetch members, items and owner properly
+        val owner = userRepository.getUserById(ownerId) ?: throw Exception("Owner not found")
+
         return groupDto.toGroup(
-            members = emptyList(),
-            owner = User(id = groupDto.ownerId, name = "", photoUrl = null, email = "", fcmToken = null, friendsIds = emptyList()), // TODO
-            listItems = emptyList()
+            members = listOf(owner),
+            owner = owner,
+            listItems = emptyList(),
         )
     }
 
@@ -41,37 +51,33 @@ class GroupRepositoryImpl(firestore: FirebaseFirestore) : GroupRepository {
 
     override suspend fun addUser(
         groupId: String,
-        user: User
+        user: User,
     ) {
         groups.document(groupId).update("membersIds", FieldValue.arrayUnion(user.id)).await()
     }
 
-    override suspend fun removeUser(groupId: String, userId: String) {
+    override suspend fun removeUser(
+        groupId: String,
+        userId: String,
+    ) {
         groups.document(groupId).update("membersIds", FieldValue.arrayRemove(userId)).await()
     }
 
-    override suspend fun getGroupById(groupId: String): Group? {
-        val snapshot = groups.document(groupId).get().await()
-        val dto = snapshot.toObject(GroupDto::class.java) ?: return null
+    override suspend fun getGroupById(groupId: String): Group? =
+        coroutineScope {
+            val snapshot = groups.document(groupId).get().await()
+            val dto = snapshot.toObject(GroupDto::class.java) ?: return@coroutineScope null
 
-        // TODO fetch members, items and owner properly
-        return dto.toGroup(
-            members = emptyList(),
-            owner = User(id = dto.ownerId, name = "", photoUrl = null, email = "", fcmToken = null, friendsIds = emptyList()), // TODO
-            listItems = emptyList()
-        )
-    }
+            val group = resolveGroup(dto)
+
+            return@coroutineScope group
+        }
 
     override suspend fun getAllGroups(): List<Group> {
         val snapshot = groups.get().await()
         return snapshot.documents.mapNotNull {
-            // TODO fetch members, items and owner properly
-            val dto = it.toObject(GroupDto::class.java)
-            dto?.toGroup(
-                members = emptyList(),
-                owner = User(id = dto.ownerId, name = "", photoUrl = null, email = "", fcmToken = null, friendsIds = emptyList()), // TODO
-                listItems = emptyList()
-            )
+            val dto = it.toObject(GroupDto::class.java) ?: return@mapNotNull null
+            resolveGroup(dto)
         }
     }
 
@@ -79,18 +85,19 @@ class GroupRepositoryImpl(firestore: FirebaseFirestore) : GroupRepository {
         val snapshot = groups.document(groupId).collection("shoppingList").get().await()
         return snapshot.documents.mapNotNull {
             val dto = it.toObject(ShoppingListItemDto::class.java)
-            dto?.toShoppingListItem( // TODO fetch properly
+            // TODO fetch properly
+            dto?.toShoppingListItem(
                 product = null,
-                addedByUser = User(id = "", name = "", photoUrl = null, email = "", fcmToken = null, friendsIds = emptyList()), // TODO
+                addedByUser = User(id = "", name = "", photoUrl = null, email = "", fcmToken = null, friendsIds = emptyList()),
                 purchasedByUser = null,
-                measurementType = null
+                measurementType = null,
             )
         }
     }
 
     override suspend fun addShoppingListItem(
         groupId: String,
-        shoppingListItem: ShoppingListItem
+        shoppingListItem: ShoppingListItem,
     ) {
         val itemId = groups.document(groupId).collection("shoppingList").document().id
         val dto = shoppingListItem.copy(id = itemId).toShoppingListItemDto()
@@ -100,8 +107,34 @@ class GroupRepositoryImpl(firestore: FirebaseFirestore) : GroupRepository {
 
     override suspend fun removeShoppingListItem(
         groupId: String,
-        shoppingListItemId: String
+        shoppingListItemId: String,
     ) {
         groups.document(groupId).collection("shoppingList").document(shoppingListItemId).delete().await()
+    }
+
+    private fun generateInviteCode(): String {
+        return (0..9999999).random().toString()
+    }
+
+    private suspend fun resolveGroup(dto: GroupDto): Group =
+        coroutineScope {
+            val membersDeferred =
+                dto.membersIds.map { memberId ->
+                    async { userRepository.getUserById(memberId) }
+                }
+            val listItemsDeferred = async { getGroupShoppingListItems(dto.id) }
+
+            val members = membersDeferred.mapNotNull { it.await() }
+            val listItems = listItemsDeferred.await()
+            val owner = members.find { it.id == dto.ownerId } ?: throw IllegalStateException("Owner not found")
+            return@coroutineScope dto.toGroup(
+                members = members,
+                owner = owner,
+                listItems = listItems,
+            )
+        }
+
+    private suspend fun resolveGroupShoppingList(): List<ShoppingListItem> {
+        return emptyList()
     }
 }

@@ -5,7 +5,7 @@ import com.example.cartshare.features.group.domain.model.Group
 import com.example.cartshare.features.group.domain.model.ShoppingListItem
 
 interface GroupRepository {
-    suspend fun createGroup(name: String): Group
+    suspend fun createGroup(name: String, ownerId: String): Group
 
     suspend fun deleteGroup(groupId: String)
 
