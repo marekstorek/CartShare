@@ -3,12 +3,18 @@ package com.example.cartshare.core.domain.repository
 import com.example.cartshare.core.domain.model.User
 
 interface UserRepository {
-    suspend fun createUser(
+    suspend fun signUpUser(
         name: String,
         email: String,
-        photoUrl: String? = null,
-        fcmToken: String? = null,
+        password: String,
     )
+
+    suspend fun signInUser(
+        email: String,
+        password: String,
+    )
+
+    suspend fun signOut()
 
     suspend fun getUserById(userId: String): User?
 

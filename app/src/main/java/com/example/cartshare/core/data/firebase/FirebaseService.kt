@@ -6,25 +6,51 @@ import com.example.cartshare.features.group.data.model.ShoppingListItemDto
 import com.example.cartshare.features.product.data.model.CategoryDto
 import com.example.cartshare.features.product.data.model.MeasurementTypeDto
 import com.example.cartshare.features.product.data.model.ProductDto
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.tasks.await
 
-class FirebaseService(private val firestore: FirebaseFirestore) {
-
+class FirebaseService(
+    private val firestore: FirebaseFirestore,
+    private val auth: FirebaseAuth,
+) {
     private val users = firestore.collection("users")
     private val groups = firestore.collection("groups")
     private val products = firestore.collection("products")
     private val categories = firestore.collection("category")
     private val measurementTypes = firestore.collection("measurementTypes")
+
     private fun shoppingListCollection(groupId: String) = groups.document(groupId).collection("shoppingList")
 
-
     fun generateUserId(): String = users.document().id
+
     fun generateProductId(): String = products.document().id
+
     fun generateGroupId(): String = groups.document().id
+
     fun generateShoppingListId(groupId: String): String = shoppingListCollection(groupId).document().id
 
+    fun getCurrentUserId(): String? = auth.currentUser?.uid
+
+    suspend fun signIn(
+        email: String,
+        password: String,
+    ): FirebaseUser {
+        return auth.signInWithEmailAndPassword(email, password).await().user ?: throw Exception("User not found")
+    }
+
+    suspend fun signUp(
+        email: String,
+        password: String,
+    ): FirebaseUser {
+        return auth.createUserWithEmailAndPassword(email, password).await().user ?: throw Exception("User not found")
+    }
+
+    suspend fun signOut() {
+        auth.signOut()
+    }
 
     suspend fun createUser(userDto: UserDto) {
         firestore.collection("users").document(userDto.id).set(userDto).await()
@@ -45,7 +71,6 @@ class FirebaseService(private val firestore: FirebaseFirestore) {
     suspend fun updateUser(userDto: UserDto) {
         users.document(userDto.id).set(userDto).await()
     }
-
 
     suspend fun getAllCategories(): List<CategoryDto> {
         val snapshot = categories.get().await()
@@ -104,22 +129,33 @@ class FirebaseService(private val firestore: FirebaseFirestore) {
         return snapshot.mapNotNull { it.toObject(ShoppingListItemDto::class.java) }
     }
 
-    suspend fun addShoppingListItem(groupId: String, dto: ShoppingListItemDto) {
+    suspend fun addShoppingListItem(
+        groupId: String,
+        dto: ShoppingListItemDto,
+    ) {
         val itemId = shoppingListCollection(groupId).document().id
 
         shoppingListCollection(groupId).document(itemId).set(dto).await()
     }
 
-    suspend fun removeShoppingListItem(groupId: String, shoppingListItemId: String) {
+    suspend fun removeShoppingListItem(
+        groupId: String,
+        shoppingListItemId: String,
+    ) {
         shoppingListCollection(groupId).document(shoppingListItemId).delete().await()
     }
 
-    suspend fun addUser(groupId: String, userId: String) {
+    suspend fun addUser(
+        groupId: String,
+        userId: String,
+    ) {
         groups.document(groupId).update("membersIds", FieldValue.arrayUnion(userId)).await()
     }
 
-    suspend fun removeUser(groupId: String, userId: String) {
+    suspend fun removeUser(
+        groupId: String,
+        userId: String,
+    ) {
         groups.document(groupId).update("membersIds", FieldValue.arrayRemove(userId)).await()
     }
-
 }

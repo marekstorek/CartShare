@@ -2,16 +2,19 @@ package com.example.cartshare.core.domain.usecase
 
 import com.example.cartshare.core.domain.repository.UserRepository
 
-class CreateUserUseCase(private val userRepository: UserRepository) {
+class SignUpUserUseCase(private val userRepository: UserRepository) {
     suspend operator fun invoke(
         name: String,
         email: String,
-        photoUrl: String? = null,
-        fcmToken: String? = null,
+        password: String,
     ) {
         if (name.isBlank()) throw IllegalArgumentException("Name cannot be blank")
         if (email.isBlank()) throw IllegalArgumentException("Email cannot be blank")
 
-        userRepository.createUser(name, email, photoUrl, fcmToken)
+        userRepository.signUpUser(
+            name = name,
+            email = email,
+            password = password,
+        )
     }
 }

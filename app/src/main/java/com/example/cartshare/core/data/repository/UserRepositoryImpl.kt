@@ -8,24 +8,35 @@ import com.example.cartshare.core.domain.model.User
 import com.example.cartshare.core.domain.repository.UserRepository
 
 class UserRepositoryImpl(private val firebaseService: FirebaseService) : UserRepository {
-
-    override suspend fun createUser(
+    override suspend fun signUpUser(
         name: String,
         email: String,
-        photoUrl: String?,
-        fcmToken: String?
+        password: String,
     ) {
-        val userId = firebaseService.generateUserId()
-        val dto = UserDto(
-            id = userId,
-            name = name,
-            photoUrl = photoUrl,
-            email = email,
-            groupsIds = emptyList(),
-            fcmToken = fcmToken,
-            friendsIds = emptyList()
-        )
+        val firebaseUser = firebaseService.signUp(email, password)
+
+        val dto =
+            UserDto(
+                id = firebaseUser.uid,
+                name = name,
+                photoUrl = null,
+                email = email,
+                groupsIds = emptyList(),
+                fcmToken = null,
+                friendsIds = emptyList(),
+            )
         firebaseService.createUser(dto)
+    }
+
+    override suspend fun signInUser(
+        email: String,
+        password: String,
+    ) {
+        val firebaseUser = firebaseService.signIn(email, password)
+    }
+
+    override suspend fun signOut() {
+        firebaseService.signOut()
     }
 
     override suspend fun getUserById(userId: String): User? {
