@@ -1,5 +1,6 @@
 package com.example.cartshare.features.group.data.repository
 
+import com.example.cartshare.core.data.firebase.FirebaseService
 import com.example.cartshare.core.domain.model.User
 import com.example.cartshare.core.domain.repository.UserRepository
 import com.example.cartshare.features.group.data.mapper.toGroup
@@ -12,25 +13,21 @@ import com.example.cartshare.features.group.domain.model.ShoppingListItem
 import com.example.cartshare.features.group.domain.repository.GroupRepository
 import com.example.cartshare.features.product.domain.repository.MeasurementTypeRepository
 import com.example.cartshare.features.product.domain.repository.ProductRepository
-import com.google.firebase.firestore.FieldValue
-import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.tasks.await
 
 class GroupRepositoryImpl(
-    private val firestore: FirebaseFirestore,
+    private val firebaseService: FirebaseService,
     private val userRepository: UserRepository,
     private val productRepository: ProductRepository,
     private val measurementTypeRepository: MeasurementTypeRepository,
 ) : GroupRepository {
-    private val groups = firestore.collection("groups")
 
     override suspend fun createGroup(
         name: String,
         ownerId: String,
     ): Group {
-        val groupId = groups.document().id
+        val groupId = firebaseService.generateGroupId()
         val groupDto =
             GroupDto(
                 id = groupId,
@@ -39,7 +36,8 @@ class GroupRepositoryImpl(
                 inviteCode = generateInviteCode(),
                 ownerId = ownerId,
             )
-        groups.document(groupId).set(groupDto).await()
+        firebaseService.createGroup(groupDto)
+
         val owner = userRepository.getUserById(ownerId) ?: throw Exception("Owner not found")
 
         return groupDto.toGroup(
@@ -50,27 +48,26 @@ class GroupRepositoryImpl(
     }
 
     override suspend fun deleteGroup(groupId: String) {
-        groups.document(groupId).delete().await()
+        firebaseService.deleteGroup(groupId)
     }
 
     override suspend fun addUser(
         groupId: String,
         user: User,
     ) {
-        groups.document(groupId).update("membersIds", FieldValue.arrayUnion(user.id)).await()
+        firebaseService.addUser(groupId, user.id)
     }
 
     override suspend fun removeUser(
         groupId: String,
         userId: String,
     ) {
-        groups.document(groupId).update("membersIds", FieldValue.arrayRemove(userId)).await()
+        firebaseService.removeUser(groupId, userId)
     }
 
     override suspend fun getGroupById(groupId: String): Group? =
         coroutineScope {
-            val snapshot = groups.document(groupId).get().await()
-            val dto = snapshot.toObject(GroupDto::class.java) ?: return@coroutineScope null
+            val dto = firebaseService.getGroupById(groupId) ?: return@coroutineScope null
 
             val group = resolveGroup(dto)
 
@@ -78,17 +75,13 @@ class GroupRepositoryImpl(
         }
 
     override suspend fun getAllGroups(): List<Group> {
-        val snapshot = groups.get().await()
-        return snapshot.documents.mapNotNull {
-            val dto = it.toObject(GroupDto::class.java) ?: return@mapNotNull null
+        return firebaseService.getAllGroups().map {dto->
             resolveGroup(dto)
         }
     }
 
     override suspend fun getGroupShoppingListItems(groupId: String): List<ShoppingListItem> {
-        val snapshot = groups.document(groupId).collection("shoppingList").get().await()
-        val dtoList = snapshot.documents.mapNotNull { it.toObject(ShoppingListItemDto::class.java) }
-
+        val dtoList = firebaseService.getGroupShoppingListItems(groupId)
         return resolveGroupShoppingList(dtoList)
     }
 
@@ -96,17 +89,16 @@ class GroupRepositoryImpl(
         groupId: String,
         shoppingListItem: ShoppingListItem,
     ) {
-        val itemId = groups.document(groupId).collection("shoppingList").document().id
+        val itemId = firebaseService.generateShoppingListId(groupId)
         val dto = shoppingListItem.copy(id = itemId).toShoppingListItemDto()
-
-        groups.document(groupId).collection("shoppingList").document(itemId).set(dto).await()
+        firebaseService.addShoppingListItem(groupId, dto)
     }
 
     override suspend fun removeShoppingListItem(
         groupId: String,
         shoppingListItemId: String,
     ) {
-        groups.document(groupId).collection("shoppingList").document(shoppingListItemId).delete().await()
+        firebaseService.removeShoppingListItem(groupId, shoppingListItemId)
     }
 
     private fun generateInviteCode(): String {

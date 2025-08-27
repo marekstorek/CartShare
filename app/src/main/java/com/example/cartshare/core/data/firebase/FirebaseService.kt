@@ -1,0 +1,125 @@
+package com.example.cartshare.core.data.firebase
+
+import com.example.cartshare.core.data.model.UserDto
+import com.example.cartshare.features.group.data.model.GroupDto
+import com.example.cartshare.features.group.data.model.ShoppingListItemDto
+import com.example.cartshare.features.product.data.model.CategoryDto
+import com.example.cartshare.features.product.data.model.MeasurementTypeDto
+import com.example.cartshare.features.product.data.model.ProductDto
+import com.google.firebase.firestore.FieldValue
+import com.google.firebase.firestore.FirebaseFirestore
+import kotlinx.coroutines.tasks.await
+
+class FirebaseService(private val firestore: FirebaseFirestore) {
+
+    private val users = firestore.collection("users")
+    private val groups = firestore.collection("groups")
+    private val products = firestore.collection("products")
+    private val categories = firestore.collection("category")
+    private val measurementTypes = firestore.collection("measurementTypes")
+    private fun shoppingListCollection(groupId: String) = groups.document(groupId).collection("shoppingList")
+
+
+    fun generateUserId(): String = users.document().id
+    fun generateProductId(): String = products.document().id
+    fun generateGroupId(): String = groups.document().id
+    fun generateShoppingListId(groupId: String): String = shoppingListCollection(groupId).document().id
+
+
+    suspend fun createUser(userDto: UserDto) {
+        firestore.collection("users").document(userDto.id).set(userDto).await()
+    }
+
+    suspend fun getUserById(userId: String): UserDto? {
+        val snapshot = users.document(userId).get().await()
+        return snapshot.toObject(UserDto::class.java)
+    }
+
+    suspend fun getAllUsers(): List<UserDto> {
+        val snapshot = users.get().await()
+        return snapshot.mapNotNull {
+            it.toObject(UserDto::class.java)
+        }
+    }
+
+    suspend fun updateUser(userDto: UserDto) {
+        users.document(userDto.id).set(userDto).await()
+    }
+
+
+    suspend fun getAllCategories(): List<CategoryDto> {
+        val snapshot = categories.get().await()
+        return snapshot.mapNotNull { it.toObject(CategoryDto::class.java) }
+    }
+
+    suspend fun getCategoryById(categoryId: String): CategoryDto? {
+        val snapshot = categories.document(categoryId).get().await()
+        return snapshot.toObject(CategoryDto::class.java)
+    }
+
+    suspend fun getAllMeasurementTypes(): List<MeasurementTypeDto> {
+        val snapshot = measurementTypes.get().await()
+        return snapshot.mapNotNull { it.toObject(MeasurementTypeDto::class.java) }
+    }
+
+    suspend fun getMeasurementTypeById(measurementTypeId: String): MeasurementTypeDto? {
+        val snapshot = measurementTypes.document(measurementTypeId).get().await()
+        return snapshot.toObject(MeasurementTypeDto::class.java)
+    }
+
+    suspend fun createProduct(productDto: ProductDto) {
+        products.document(productDto.id).set(productDto).await()
+    }
+
+    suspend fun getAllProducts(): List<ProductDto> {
+        val snapshot = products.get().await()
+        return snapshot.mapNotNull { it.toObject(ProductDto::class.java) }
+    }
+
+    suspend fun getProductById(productId: String): ProductDto? {
+        val snapshot = products.document(productId).get().await()
+        return snapshot.toObject(ProductDto::class.java)
+    }
+
+    suspend fun createGroup(groupDto: GroupDto) {
+        groups.document(groupDto.id).set(groupDto).await()
+    }
+
+    suspend fun deleteGroup(groupId: String) {
+        groups.document(groupId).delete().await()
+    }
+
+    suspend fun getGroupById(groupId: String): GroupDto? {
+        val snapshot = groups.document(groupId).get().await()
+        return snapshot.toObject(GroupDto::class.java)
+    }
+
+    suspend fun getAllGroups(): List<GroupDto> {
+        val snapshot = groups.get().await()
+        return snapshot.mapNotNull { it.toObject(GroupDto::class.java) }
+    }
+
+    suspend fun getGroupShoppingListItems(groupId: String): List<ShoppingListItemDto> {
+        val snapshot = shoppingListCollection(groupId).get().await()
+        return snapshot.mapNotNull { it.toObject(ShoppingListItemDto::class.java) }
+    }
+
+    suspend fun addShoppingListItem(groupId: String, dto: ShoppingListItemDto) {
+        val itemId = shoppingListCollection(groupId).document().id
+
+        shoppingListCollection(groupId).document(itemId).set(dto).await()
+    }
+
+    suspend fun removeShoppingListItem(groupId: String, shoppingListItemId: String) {
+        shoppingListCollection(groupId).document(shoppingListItemId).delete().await()
+    }
+
+    suspend fun addUser(groupId: String, userId: String) {
+        groups.document(groupId).update("membersIds", FieldValue.arrayUnion(userId)).await()
+    }
+
+    suspend fun removeUser(groupId: String, userId: String) {
+        groups.document(groupId).update("membersIds", FieldValue.arrayRemove(userId)).await()
+    }
+
+}
