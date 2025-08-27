@@ -22,7 +22,6 @@ class GroupRepositoryImpl(
     private val productRepository: ProductRepository,
     private val measurementTypeRepository: MeasurementTypeRepository,
 ) : GroupRepository {
-
     override suspend fun createGroup(
         name: String,
         ownerId: String,
@@ -75,7 +74,7 @@ class GroupRepositoryImpl(
         }
 
     override suspend fun getAllGroups(): List<Group> {
-        return firebaseService.getAllGroups().map {dto->
+        return firebaseService.getAllGroups().map { dto ->
             resolveGroup(dto)
         }
     }

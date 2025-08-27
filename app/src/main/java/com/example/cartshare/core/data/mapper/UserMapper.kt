@@ -10,7 +10,7 @@ fun UserDto.toUser(): User {
         photoUrl = photoUrl,
         email = email,
         fcmToken = fcmToken,
-        friendsIds = friendsIds
+        friendsIds = friendsIds,
     )
 }
 
@@ -21,6 +21,6 @@ fun User.toUserDto(): UserDto {
         photoUrl = photoUrl,
         email = email,
         fcmToken = fcmToken,
-        friendsIds = friendsIds
+        friendsIds = friendsIds,
     )
 }

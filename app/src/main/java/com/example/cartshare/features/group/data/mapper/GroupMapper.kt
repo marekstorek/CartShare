@@ -13,7 +13,7 @@ import java.time.Instant
 fun GroupDto.toGroup(
     members: List<User>,
     owner: User,
-    listItems: List<ShoppingListItem>
+    listItems: List<ShoppingListItem>,
 ): Group {
     return Group(
         id = id,
@@ -21,7 +21,7 @@ fun GroupDto.toGroup(
         members = members,
         inviteCode = inviteCode,
         owner = owner,
-        listItems = listItems
+        listItems = listItems,
     )
 }
 
@@ -31,7 +31,7 @@ fun Group.toGroupDto(): GroupDto {
         name = name,
         membersIds = members.map { it.id },
         inviteCode = inviteCode,
-        ownerId = owner.id
+        ownerId = owner.id,
     )
 }
 
@@ -39,8 +39,8 @@ fun ShoppingListItemDto.toShoppingListItem(
     product: Product?,
     addedByUser: User,
     purchasedByUser: User?,
-    measurementType: MeasurementType?
-) : ShoppingListItem {
+    measurementType: MeasurementType?,
+): ShoppingListItem {
     return ShoppingListItem(
         id = id,
         product = product,
@@ -54,7 +54,7 @@ fun ShoppingListItemDto.toShoppingListItem(
         addedAt = addedAtTimestamp.toInstant(),
         purchasedAt = purchasedAtTimestamp?.toInstant(),
         urgent = urgent,
-        optional = optional
+        optional = optional,
     )
 }
 
@@ -72,7 +72,7 @@ fun ShoppingListItem.toShoppingListItemDto(): ShoppingListItemDto {
         addedAtTimestamp = addedAt.toTimestamp(),
         purchasedAtTimestamp = purchasedAt?.toTimestamp(),
         urgent = urgent,
-        optional = optional
+        optional = optional,
     )
 }
 

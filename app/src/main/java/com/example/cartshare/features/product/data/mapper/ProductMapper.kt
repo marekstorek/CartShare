@@ -7,23 +7,26 @@ import com.example.cartshare.features.product.domain.model.Category
 import com.example.cartshare.features.product.domain.model.MeasurementType
 import com.example.cartshare.features.product.domain.model.Product
 
-fun ProductDto.toProduct(category: Category, defaultMeasurementType: MeasurementType?): Product {
+fun ProductDto.toProduct(
+    category: Category,
+    defaultMeasurementType: MeasurementType?,
+): Product {
     return Product(
         id = id,
         name = name,
         photoUrl = photoUrl,
         category = category,
-        defaultMeasurementType = defaultMeasurementType
+        defaultMeasurementType = defaultMeasurementType,
     )
 }
 
-fun Product.toProductDto() : ProductDto {
+fun Product.toProductDto(): ProductDto {
     return ProductDto(
         id = id,
         name = name,
         photoUrl = photoUrl,
         categoryId = category.id,
-        defaultMeasurementTypeId = defaultMeasurementType?.id
+        defaultMeasurementTypeId = defaultMeasurementType?.id,
     )
 }
 
@@ -31,7 +34,7 @@ fun MeasurementTypeDto.toMeasurementType(): MeasurementType {
     return MeasurementType(
         id = id,
         name = name,
-        abbreviation = abbreviation
+        abbreviation = abbreviation,
     )
 }
 
@@ -39,7 +42,7 @@ fun MeasurementType.toMeasurementTypeDto(): MeasurementTypeDto {
     return MeasurementTypeDto(
         id = id,
         name = name,
-        abbreviation = abbreviation
+        abbreviation = abbreviation,
     )
 }
 
@@ -53,6 +56,6 @@ fun CategoryDto.toCategory(): Category {
 fun Category.toCategoryDto(): CategoryDto {
     return CategoryDto(
         id = id,
-        name = name
+        name = name,
     )
 }

@@ -6,7 +6,6 @@ import com.example.cartshare.features.product.domain.model.MeasurementType
 import com.example.cartshare.features.product.domain.repository.MeasurementTypeRepository
 
 class MeasurementTypeRepositoryImpl(private val firebaseService: FirebaseService) : MeasurementTypeRepository {
-
     override suspend fun getAllMeasurementTypes(): List<MeasurementType> {
         return firebaseService.getAllMeasurementTypes().map { it.toMeasurementType() }
     }

@@ -17,7 +17,6 @@ class ProductRepositoryImpl(
     private val categoryRepository: CategoryRepository,
     private val measurementTypeRepository: MeasurementTypeRepository,
 ) : ProductRepository {
-
     override suspend fun createProduct(
         name: String,
         photoUrl: String?,
@@ -41,7 +40,7 @@ class ProductRepositoryImpl(
 
         val productsDto = firebaseService.getAllProducts()
 
-        return productsDto.mapNotNull {dto->
+        return productsDto.mapNotNull { dto ->
             val category = allCategories.find { it.id == dto.categoryId } ?: return@mapNotNull null
             val measurementType = allMeasurementTypes.find { it.id == dto.defaultMeasurementTypeId }
             dto.toProduct(category, measurementType)

@@ -6,7 +6,6 @@ import com.example.cartshare.features.product.domain.model.Category
 import com.example.cartshare.features.product.domain.repository.CategoryRepository
 
 class CategoryRepositoryImpl(private val firebaseService: FirebaseService) : CategoryRepository {
-
     override suspend fun getAllCategories(): List<Category> {
         return firebaseService.getAllCategories().map { it.toCategory() }
     }
