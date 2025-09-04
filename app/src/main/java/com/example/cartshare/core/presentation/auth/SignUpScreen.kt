@@ -1,0 +1,47 @@
+package com.example.cartshare.core.presentation.auth
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Scaffold
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.navigation.NavController
+import com.example.cartshare.core.presentation.components.AuthTextInput
+import com.example.cartshare.core.presentation.components.EmailInput
+import com.example.cartshare.core.presentation.components.PasswordInput
+import com.example.cartshare.core.presentation.components.PrimaryButton
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SignUpScreen(navController: NavController) {
+    Scaffold(
+        topBar = {
+        },
+    ) {
+        Box(Modifier.fillMaxSize()) {
+            Column(
+                Modifier.padding(it).width(IntrinsicSize.Max).align(Alignment.TopCenter).padding(32.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                AuthTextInput("First Name", Modifier, {}, "")
+                AuthTextInput("Last Name", Modifier, {}, "")
+                EmailInput()
+                PasswordInput()
+                PasswordInput()
+                Spacer(Modifier.height(16.dp))
+                PrimaryButton(text = "Sign Up", onClick = {})
+            }
+        }
+    }
+}

@@ -15,6 +15,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import com.example.cartshare.R
+import com.example.cartshare.core.presentation.Screen
 import com.example.cartshare.core.presentation.components.ContinueAsGuestText
 import com.example.cartshare.core.presentation.components.GoogleButton
 import com.example.cartshare.core.presentation.components.PrimaryButton
@@ -37,12 +38,12 @@ fun WelcomeScreen(navController: NavHostController) {
             Spacer(Modifier.height(100.dp))
 
             PrimaryButton(text = "Log In", onClick = {
-                // TODO: navigate to login screen
+                navController.navigate(Screen.Login.route)
             })
             PrimaryButton(
                 text = "Sign Up",
                 onClick = {
-                    // TODO: navigate to sign up screen
+                    navController.navigate(Screen.SignUp.route)
                 },
             )
             GoogleButton(onClick = {})
