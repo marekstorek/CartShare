@@ -7,11 +7,12 @@ import androidx.navigation.compose.rememberNavController
 import com.example.cartshare.core.presentation.auth.LogInScreen
 import com.example.cartshare.core.presentation.auth.SignUpScreen
 import com.example.cartshare.core.presentation.auth.WelcomeScreen
+import com.example.cartshare.core.presentation.home.HomeScreen
 
 @Composable
 fun Navigation() {
     val navController = rememberNavController()
-    NavHost(navController = navController, startDestination = Screen.Welcome.route) {
+    NavHost(navController = navController, startDestination = Screen.Home.route) {
         composable(Screen.Welcome.route) {
             WelcomeScreen(navController)
         }
@@ -20,6 +21,9 @@ fun Navigation() {
         }
         composable(Screen.SignUp.route) {
             SignUpScreen(navController)
+        }
+        composable(Screen.Home.route) {
+            HomeScreen(navController)
         }
     }
 }
