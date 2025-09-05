@@ -8,6 +8,7 @@ import com.example.cartshare.core.presentation.auth.LogInScreen
 import com.example.cartshare.core.presentation.auth.SignUpScreen
 import com.example.cartshare.core.presentation.auth.WelcomeScreen
 import com.example.cartshare.core.presentation.home.HomeScreen
+import com.example.cartshare.features.group.presentation.GroupDetailScreen
 
 @Composable
 fun Navigation() {
@@ -24,6 +25,10 @@ fun Navigation() {
         }
         composable(Screen.Home.route) {
             HomeScreen(navController)
+        }
+        composable(Screen.GroupDetail.route) { backStackEntry ->
+            val groupId = backStackEntry.arguments?.getString("groupId") ?: ""
+            GroupDetailScreen(navController, groupId)
         }
     }
 }

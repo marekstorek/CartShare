@@ -21,6 +21,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
+import com.example.cartshare.core.presentation.Screen
 import com.example.cartshare.core.presentation.components.GroupCard
 import com.example.cartshare.core.presentation.components.HomeTopBar
 import kotlinx.coroutines.launch
@@ -64,8 +65,7 @@ fun HomeScreen(navController: NavController) {
                     GroupCard(
                         group = group,
                         onClick = {
-                            // TODO: Navigate to group detail screen
-                            // navController.navigate("group_detail/${group.id}")
+                            navController.navigate(Screen.GroupDetail.createRoute(group.id))
                         },
                     )
                 }
