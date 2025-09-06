@@ -44,17 +44,20 @@ object MockData {
     // Mock Categories
     val groceryCategory = Category("1", "Grocery")
     val electronicsCategory = Category("2", "Electronics")
+    val categories = listOf(groceryCategory, electronicsCategory)
 
     // Mock Measurement Types
     val piecesType = MeasurementType("1", "pieces", "pcs")
     val kilogramsType = MeasurementType("2", "kilograms", "kg")
     val litersType = MeasurementType("3", "liters", "L")
+    val measurementTypes = listOf(piecesType, kilogramsType, litersType)
 
     // Mock Products
     val milkProduct = Product("1", "Milk", null, groceryCategory, litersType)
     val breadProduct = Product("2", "Bread", null, groceryCategory, piecesType)
     val applesProduct = Product("3", "Apples", null, groceryCategory, kilogramsType)
     val batteriesProduct = Product("4", "AA Batteries", null, electronicsCategory, piecesType)
+    val products = listOf(milkProduct, breadProduct, applesProduct, batteriesProduct)
 
     // Mock Shopping List Items
     val milkItem =
@@ -184,4 +187,6 @@ object MockData {
         )
 
     val mockGroups = listOf(familyGroup, officeGroup, weekendGroup)
+
+
 }
