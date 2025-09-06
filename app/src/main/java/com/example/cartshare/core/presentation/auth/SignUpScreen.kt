@@ -16,7 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
-import com.example.cartshare.core.presentation.components.AuthTextInput
+import com.example.cartshare.core.presentation.components.AuthInput
 import com.example.cartshare.core.presentation.components.EmailInput
 import com.example.cartshare.core.presentation.components.PasswordInput
 import com.example.cartshare.core.presentation.components.PrimaryButton
@@ -34,11 +34,11 @@ fun SignUpScreen(navController: NavController) {
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                AuthTextInput("First Name", Modifier, {}, "")
-                AuthTextInput("Last Name", Modifier, {}, "")
-                EmailInput()
-                PasswordInput()
-                PasswordInput()
+                AuthInput("First Name", Modifier, {}, "")
+                AuthInput("Last Name", Modifier, {}, "")
+                EmailInput(value = email, onValueChange = { email = it })
+                PasswordInput(value = password, onValueChange = { password = it })
+                PasswordInput(value = confirmPassword, onValueChange = { confirmPassword = it })
                 Spacer(Modifier.height(16.dp))
                 PrimaryButton(text = "Sign Up", onClick = {})
             }
