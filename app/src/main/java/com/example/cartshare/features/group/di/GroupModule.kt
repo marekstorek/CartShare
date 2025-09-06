@@ -1,0 +1,30 @@
+package com.example.cartshare.features.group.di
+
+import com.example.cartshare.features.group.data.repository.GroupRepositoryImpl
+import com.example.cartshare.features.group.domain.repository.GroupRepository
+import com.example.cartshare.features.group.domain.usecase.AddShoppingListItemUseCase
+import com.example.cartshare.features.group.domain.usecase.AddUserToGroupUseCase
+import com.example.cartshare.features.group.domain.usecase.CreateGroupUseCase
+import com.example.cartshare.features.group.domain.usecase.DeleteGroupUseCase
+import com.example.cartshare.features.group.domain.usecase.GetAllGroupsUseCase
+import com.example.cartshare.features.group.domain.usecase.GetGroupByIdUseCase
+import com.example.cartshare.features.group.domain.usecase.GetGroupShoppingListUseCase
+import com.example.cartshare.features.group.domain.usecase.RemoveShoppingListItemUseCase
+import com.example.cartshare.features.group.domain.usecase.RemoveUserFromGroupUseCase
+import org.koin.dsl.module
+
+val groupModule =
+    module {
+        single<GroupRepository> {
+            GroupRepositoryImpl(get(), get(), get(), get())
+        }
+        factory { AddShoppingListItemUseCase(get()) }
+        factory { AddUserToGroupUseCase(get()) }
+        factory { CreateGroupUseCase(get()) }
+        factory { DeleteGroupUseCase(get()) }
+        factory { GetAllGroupsUseCase(get()) }
+        factory { GetGroupByIdUseCase(get()) }
+        factory { GetGroupShoppingListUseCase(get()) }
+        factory { RemoveShoppingListItemUseCase(get()) }
+        factory { RemoveUserFromGroupUseCase(get()) }
+    }
