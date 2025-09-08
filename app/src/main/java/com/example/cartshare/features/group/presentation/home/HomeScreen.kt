@@ -1,4 +1,4 @@
-package com.example.cartshare.core.presentation.home
+package com.example.cartshare.features.group.presentation.home
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues

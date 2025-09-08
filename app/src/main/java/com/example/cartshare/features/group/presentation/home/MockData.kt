@@ -1,4 +1,4 @@
-package com.example.cartshare.core.presentation.home
+package com.example.cartshare.features.group.presentation.home
 
 import com.example.cartshare.core.domain.model.User
 import com.example.cartshare.features.group.domain.model.Group
