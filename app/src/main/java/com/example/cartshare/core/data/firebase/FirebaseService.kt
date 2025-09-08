@@ -124,6 +124,12 @@ class FirebaseService(
         return snapshot.mapNotNull { it.toObject(GroupDto::class.java) }
     }
 
+    suspend fun getGroupsForCurrentUser(): List<GroupDto> {
+        val userId = getCurrentUserId() ?: return emptyList()
+        val snapshot = groups.whereArrayContains("membersIds", userId).get().await()
+        return snapshot.mapNotNull { it.toObject(GroupDto::class.java) }
+    }
+
     suspend fun getGroupShoppingListItems(groupId: String): List<ShoppingListItemDto> {
         val snapshot = shoppingListCollection(groupId).get().await()
         return snapshot.mapNotNull { it.toObject(ShoppingListItemDto::class.java) }

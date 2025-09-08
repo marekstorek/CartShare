@@ -24,6 +24,7 @@ val groupModule =
         factory { DeleteGroupUseCase(get()) }
         factory { GetAllGroupsUseCase(get()) }
         factory { GetGroupByIdUseCase(get()) }
+        factory { GetGroupsForCurrentUserUseCase(get()) }
         factory { GetGroupShoppingListUseCase(get()) }
         factory { RemoveShoppingListItemUseCase(get()) }
         factory { RemoveUserFromGroupUseCase(get()) }
