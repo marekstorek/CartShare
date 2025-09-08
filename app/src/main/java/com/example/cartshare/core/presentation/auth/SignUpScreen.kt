@@ -19,6 +19,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import com.example.cartshare.core.presentation.Screen
 import com.example.cartshare.core.presentation.components.AuthInput
 import com.example.cartshare.core.presentation.components.EmailInput
 import com.example.cartshare.core.presentation.components.PasswordInput
@@ -54,7 +55,7 @@ fun SignUpScreen(
         }
         if (uiState.isSuccess) {
             LaunchedEffect(Unit) {
-                // TODO navController.navigate(Screen.Home.route)
+                navController.navigate(Screen.Home.route)
             }
         }
     }

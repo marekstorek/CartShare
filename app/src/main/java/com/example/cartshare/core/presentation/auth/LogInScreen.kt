@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -15,6 +14,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import com.example.cartshare.core.presentation.Screen
 import com.example.cartshare.core.presentation.components.BackTopBar
 import com.example.cartshare.core.presentation.components.EmailInput
 import com.example.cartshare.core.presentation.components.KeepSignedIn
@@ -30,7 +30,7 @@ fun LogInScreen(
     val uiState by viewModel.uiState.collectAsState()
     Scaffold(
         topBar = {
-             BackTopBar(title = "Log In", onBackClick = { navController.navigateUp() })
+            BackTopBar(title = "Log In", onBackClick = { navController.navigateUp() })
         },
     ) { pv ->
         Column(
@@ -54,7 +54,7 @@ fun LogInScreen(
     }
     if (uiState.isSuccess) {
         LaunchedEffect(Unit) {
-            // TODO navController.navigate(Screen.Home.route)
+            navController.navigate(Screen.Home.route)
         }
     }
 }
