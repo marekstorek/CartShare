@@ -4,7 +4,8 @@ import com.example.cartshare.core.domain.model.User
 
 interface UserRepository {
     suspend fun signUpUser(
-        name: String,
+        firstName: String,
+        lastName: String,
         email: String,
         password: String,
     )

@@ -4,7 +4,8 @@ import com.google.firebase.firestore.DocumentId
 
 data class UserDto(
     @DocumentId val id: String = "",
-    val name: String = "",
+    val firstName: String = "",
+    val lastName: String = "",
     val photoUrl: String? = null,
     val email: String = "",
     val groupsIds: List<String> = emptyList(),

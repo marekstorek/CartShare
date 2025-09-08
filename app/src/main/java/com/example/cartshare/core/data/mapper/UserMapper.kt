@@ -6,7 +6,8 @@ import com.example.cartshare.core.domain.model.User
 fun UserDto.toUser(): User {
     return User(
         id = id,
-        name = name,
+        firstName = firstName,
+        lastName = lastName,
         photoUrl = photoUrl,
         email = email,
         fcmToken = fcmToken,
@@ -17,7 +18,8 @@ fun UserDto.toUser(): User {
 fun User.toUserDto(): UserDto {
     return UserDto(
         id = id,
-        name = name,
+        firstName = firstName,
+        lastName = lastName,
         photoUrl = photoUrl,
         email = email,
         fcmToken = fcmToken,

@@ -76,7 +76,7 @@ fun ShoppingListItemCard(
                 textDecoration = if (item.isPurchased) TextDecoration.LineThrough else TextDecoration.None,
             )
             Text(
-                "${item.addedByUser.name} $formattedTime",
+                "${item.addedByUser.firstName} ${item.addedByUser.lastName} $formattedTime",
                 maxLines = 1,
                 lineHeight = 10.sp,
                 fontSize = 10.sp,

@@ -6,7 +6,8 @@ import com.example.cartshare.core.domain.repository.UserRepository
 class UpdateUserUseCase(private val userRepository: UserRepository) {
     suspend operator fun invoke(user: User) {
         if (user.id.isBlank()) throw IllegalArgumentException("User ID cannot be blank")
-        if (user.name.isBlank()) throw IllegalArgumentException("User name cannot be blank")
+        if (user.firstName.isBlank()) throw IllegalArgumentException("First name cannot be blank")
+        if (user.lastName.isBlank()) throw IllegalArgumentException("Last name cannot be blank")
         if (user.email.isBlank()) throw IllegalArgumentException("User email cannot be blank")
         userRepository.updateUser(user)
     }

@@ -15,7 +15,7 @@ fun GroupInfoHeader(group: Group) {
         modifier = Modifier.padding(bottom = 16.dp),
     ) {
         Text(
-            text = "Members: ${group.members.joinToString(", ") { it.name }}",
+            text = "Members: ${group.members.joinToString(", ") { "${it.firstName} ${it.lastName}" }}",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

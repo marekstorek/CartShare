@@ -4,15 +4,18 @@ import com.example.cartshare.core.domain.repository.UserRepository
 
 class SignUpUserUseCase(private val userRepository: UserRepository) {
     suspend operator fun invoke(
-        name: String,
+        firstName: String,
+        lastName: String,
         email: String,
         password: String,
     ) {
-        if (name.isBlank()) throw IllegalArgumentException("Name cannot be blank")
+        if (firstName.isBlank()) throw IllegalArgumentException("Name cannot be blank")
+        if (lastName.isBlank()) throw IllegalArgumentException("Name cannot be blank")
         if (email.isBlank()) throw IllegalArgumentException("Email cannot be blank")
 
         userRepository.signUpUser(
-            name = name,
+            firstName = firstName,
+            lastName = lastName,
             email = email,
             password = password,
         )

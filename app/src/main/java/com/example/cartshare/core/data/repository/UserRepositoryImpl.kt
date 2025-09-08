@@ -9,7 +9,8 @@ import com.example.cartshare.core.domain.repository.UserRepository
 
 class UserRepositoryImpl(private val firebaseService: FirebaseService) : UserRepository {
     override suspend fun signUpUser(
-        name: String,
+        firstName: String,
+        lastName: String,
         email: String,
         password: String,
     ) {
@@ -18,7 +19,8 @@ class UserRepositoryImpl(private val firebaseService: FirebaseService) : UserRep
         val dto =
             UserDto(
                 id = firebaseUser.uid,
-                name = name,
+                firstName = firstName,
+                lastName = lastName,
                 photoUrl = null,
                 email = email,
                 groupsIds = emptyList(),

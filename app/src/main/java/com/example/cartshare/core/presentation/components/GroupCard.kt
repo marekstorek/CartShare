@@ -43,7 +43,7 @@ fun GroupCard(
         }
         HorizontalDivider(thickness = 1.dp)
         Text(
-            "created by ${group.owner.name}",
+            "created by ${group.owner.firstName} ${group.owner.lastName}",
             textAlign = TextAlign.End,
             modifier =
                 Modifier

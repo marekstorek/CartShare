@@ -14,7 +14,8 @@ object MockData {
     val user1 =
         User(
             id = "1",
-            name = "Alice Johnson",
+            firstName = "Alice",
+            lastName = "Johnson",
             photoUrl = null,
             email = "alice@example.com",
             fcmToken = null,
@@ -24,7 +25,8 @@ object MockData {
     val user2 =
         User(
             id = "2",
-            name = "Bob Smith",
+            firstName = "Bob",
+            lastName = "Smith",
             photoUrl = null,
             email = "bob@example.com",
             fcmToken = null,
@@ -34,7 +36,8 @@ object MockData {
     val user3 =
         User(
             id = "3",
-            name = "Charlie Brown",
+            firstName = "Charlie",
+            lastName = "Brown",
             photoUrl = null,
             email = "charlie@example.com",
             fcmToken = null,
@@ -187,6 +190,4 @@ object MockData {
         )
 
     val mockGroups = listOf(familyGroup, officeGroup, weekendGroup)
-
-
 }
