@@ -11,9 +11,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -23,12 +23,14 @@ import com.example.cartshare.core.presentation.components.AuthInput
 import com.example.cartshare.core.presentation.components.EmailInput
 import com.example.cartshare.core.presentation.components.PasswordInput
 import com.example.cartshare.core.presentation.components.PrimaryButton
+import org.koin.androidx.compose.koinViewModel
 
 @Composable
-fun SignUpScreen(navController: NavController) {
-    var email by remember { mutableStateOf("") }
-    var password by remember { mutableStateOf("") }
-    var confirmPassword by remember { mutableStateOf("") }
+fun SignUpScreen(
+    navController: NavController,
+    viewModel: SignUpViewModel = koinViewModel(),
+) {
+    val uiState by viewModel.uiState.collectAsState()
     Scaffold(
         topBar = {
         },
@@ -39,13 +41,20 @@ fun SignUpScreen(navController: NavController) {
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                AuthInput("First Name", Modifier, {}, "")
-                AuthInput("Last Name", Modifier, {}, "")
-                EmailInput(value = email, onValueChange = { email = it })
-                PasswordInput(value = password, onValueChange = { password = it })
-                PasswordInput(value = confirmPassword, onValueChange = { confirmPassword = it })
+                AuthInput(hint = "First Name", onValueChange = { viewModel.onFirstNameChanged(it) }, value = uiState.firstName)
+                AuthInput(hint = "Last Name", onValueChange = { viewModel.onLastNameChanged(it) }, value = uiState.lastName)
+                EmailInput(value = uiState.email, onValueChange = { viewModel.onEmailChanged(it) })
+                PasswordInput(value = uiState.password, onValueChange = { viewModel.onPasswordChanged(it) })
+                PasswordInput(value = uiState.passwordConfirm, onValueChange = { viewModel.onPasswordConfirmChanged(it) })
                 Spacer(Modifier.height(16.dp))
-                PrimaryButton(text = "Sign Up", onClick = {})
+                PrimaryButton(text = "Sign Up", onClick = {
+                    viewModel.onSignUpClick()
+                })
+            }
+        }
+        if (uiState.isSuccess) {
+            LaunchedEffect(Unit) {
+                // TODO navController.navigate(Screen.Home.route)
             }
         }
     }

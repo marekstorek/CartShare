@@ -10,6 +10,7 @@ import com.example.cartshare.core.domain.usecase.SignInUserUseCase
 import com.example.cartshare.core.domain.usecase.SignUpUserUseCase
 import com.example.cartshare.core.domain.usecase.UpdateUserUseCase
 import com.example.cartshare.core.presentation.auth.SignInViewModel
+import com.example.cartshare.core.presentation.auth.SignUpViewModel
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import org.koin.core.module.dsl.viewModel
@@ -43,5 +44,8 @@ val coreModule =
         }
         viewModel {
             SignInViewModel(get())
+        }
+        viewModel {
+            SignUpViewModel(get())
         }
     }
