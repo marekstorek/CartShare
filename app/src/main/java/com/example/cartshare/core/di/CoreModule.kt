@@ -9,8 +9,10 @@ import com.example.cartshare.core.domain.usecase.GetUserUseCase
 import com.example.cartshare.core.domain.usecase.SignInUserUseCase
 import com.example.cartshare.core.domain.usecase.SignUpUserUseCase
 import com.example.cartshare.core.domain.usecase.UpdateUserUseCase
+import com.example.cartshare.core.presentation.auth.SignInViewModel
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
+import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
 val coreModule =
@@ -38,5 +40,8 @@ val coreModule =
         }
         factory {
             GetCurrentUserUseCase(get())
+        }
+        viewModel {
+            SignInViewModel(get())
         }
     }

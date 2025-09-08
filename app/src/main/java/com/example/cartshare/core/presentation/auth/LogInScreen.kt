@@ -8,28 +8,29 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import com.example.cartshare.core.presentation.components.BackTopBar
 import com.example.cartshare.core.presentation.components.EmailInput
 import com.example.cartshare.core.presentation.components.KeepSignedIn
 import com.example.cartshare.core.presentation.components.PasswordInput
 import com.example.cartshare.core.presentation.components.PrimaryButton
+import org.koin.androidx.compose.koinViewModel
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun LogInScreen(navController: NavController) {
-    var email by remember { mutableStateOf("") }
-    var password by remember { mutableStateOf("") }
-
+fun LogInScreen(
+    navController: NavController,
+    viewModel: SignInViewModel = koinViewModel(),
+) {
+    val uiState by viewModel.uiState.collectAsState()
     Scaffold(
         topBar = {
-            // BackTopBar({navController.navigateUp()}, "Log In")
+             BackTopBar(title = "Log In", onBackClick = { navController.navigateUp() })
         },
     ) { pv ->
         Column(
@@ -40,15 +41,20 @@ fun LogInScreen(navController: NavController) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterVertically),
         ) {
-            EmailInput(value = email, onValueChange = { email = it })
-            PasswordInput(value = password, onValueChange = { password = it })
-            KeepSignedIn()
+            EmailInput(value = uiState.email, onValueChange = { viewModel.onEmailChanged(it) })
+            PasswordInput(value = uiState.password, onValueChange = { viewModel.onPasswordChanged(it) })
+            KeepSignedIn(checked = uiState.keepSignedIn, onCheckedChange = { viewModel.onKeepSignedInChanged(it) })
             Spacer(Modifier)
             Spacer(Modifier)
-            // TODO - navigate to home screen
             PrimaryButton(text = "Sign In", onClick = {
+                viewModel.onSignInClick()
             })
             // TODO - biometry
+        }
+    }
+    if (uiState.isSuccess) {
+        LaunchedEffect(Unit) {
+            // TODO navController.navigate(Screen.Home.route)
         }
     }
 }
