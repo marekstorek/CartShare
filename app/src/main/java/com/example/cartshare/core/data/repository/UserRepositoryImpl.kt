@@ -52,4 +52,13 @@ class UserRepositoryImpl(private val firebaseService: FirebaseService) : UserRep
     override suspend fun updateUser(user: User) {
         firebaseService.updateUser(user.toUserDto())
     }
+
+    override suspend fun getCurrentUserId(): String? {
+        return firebaseService.getCurrentUserId()
+    }
+
+    override suspend fun getCurrentUser(): User? {
+        val userId = getCurrentUserId() ?: return null
+        return getUserById(userId)
+    }
 }

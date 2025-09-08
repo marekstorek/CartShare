@@ -22,4 +22,8 @@ interface UserRepository {
     suspend fun getAllUsers(): List<User>
 
     suspend fun updateUser(user: User)
+
+    suspend fun getCurrentUserId(): String?
+
+    suspend fun getCurrentUser(): User?
 }

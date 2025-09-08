@@ -4,6 +4,7 @@ import com.example.cartshare.core.data.firebase.FirebaseService
 import com.example.cartshare.core.data.repository.UserRepositoryImpl
 import com.example.cartshare.core.domain.repository.UserRepository
 import com.example.cartshare.core.domain.usecase.GetAllUsersUseCase
+import com.example.cartshare.core.domain.usecase.GetCurrentUserUseCase
 import com.example.cartshare.core.domain.usecase.GetUserUseCase
 import com.example.cartshare.core.domain.usecase.SignInUserUseCase
 import com.example.cartshare.core.domain.usecase.SignUpUserUseCase
@@ -34,5 +35,8 @@ val coreModule =
         }
         factory {
             UpdateUserUseCase(get())
+        }
+        factory {
+            GetCurrentUserUseCase(get())
         }
     }
