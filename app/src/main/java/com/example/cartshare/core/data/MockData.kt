@@ -1,4 +1,4 @@
-package com.example.cartshare.features.group.presentation.home
+package com.example.cartshare.core.data
 
 import com.example.cartshare.core.domain.model.User
 import com.example.cartshare.features.group.domain.model.Group
@@ -43,24 +43,26 @@ object MockData {
             fcmToken = null,
             friendsIds = listOf("1", "2"),
         )
+    var currentUser: User? = null
+    var users = listOf(user1, user2, user3)
 
     // Mock Categories
     val groceryCategory = Category("1", "Grocery")
     val electronicsCategory = Category("2", "Electronics")
-    val categories = listOf(groceryCategory, electronicsCategory)
+    var categories = listOf(groceryCategory, electronicsCategory)
 
     // Mock Measurement Types
     val piecesType = MeasurementType("1", "pieces", "pcs")
     val kilogramsType = MeasurementType("2", "kilograms", "kg")
     val litersType = MeasurementType("3", "liters", "L")
-    val measurementTypes = listOf(piecesType, kilogramsType, litersType)
+    var measurementTypes = listOf(piecesType, kilogramsType, litersType)
 
     // Mock Products
     val milkProduct = Product("1", "Milk", null, groceryCategory, litersType)
     val breadProduct = Product("2", "Bread", null, groceryCategory, piecesType)
     val applesProduct = Product("3", "Apples", null, groceryCategory, kilogramsType)
     val batteriesProduct = Product("4", "AA Batteries", null, electronicsCategory, piecesType)
-    val products = listOf(milkProduct, breadProduct, applesProduct, batteriesProduct)
+    var products = listOf(milkProduct, breadProduct, applesProduct, batteriesProduct)
 
     // Mock Shopping List Items
     val milkItem =
@@ -189,5 +191,5 @@ object MockData {
             owner = user1,
         )
 
-    val mockGroups = listOf(familyGroup, officeGroup, weekendGroup)
+    var mockGroups = listOf(familyGroup, officeGroup, weekendGroup)
 }
