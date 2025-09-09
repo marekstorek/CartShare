@@ -7,9 +7,9 @@ import androidx.navigation.compose.rememberNavController
 import com.example.cartshare.core.presentation.auth.LogInScreen
 import com.example.cartshare.core.presentation.auth.SignUpScreen
 import com.example.cartshare.core.presentation.auth.WelcomeScreen
-import com.example.cartshare.features.group.presentation.home.HomeScreen
 import com.example.cartshare.features.group.presentation.AddShoppingListItemScreen
 import com.example.cartshare.features.group.presentation.GroupDetailScreen
+import com.example.cartshare.features.group.presentation.home.HomeScreen
 
 @Composable
 fun Navigation() {

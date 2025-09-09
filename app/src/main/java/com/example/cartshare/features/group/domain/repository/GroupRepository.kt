@@ -26,6 +26,8 @@ interface GroupRepository {
 
     suspend fun getAllGroups(): List<Group>
 
+    suspend fun getGroupsForCurrentUser(): List<Group>
+
     suspend fun getGroupShoppingListItems(groupId: String): List<ShoppingListItem>
 
     suspend fun addShoppingListItem(

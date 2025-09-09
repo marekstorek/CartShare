@@ -79,6 +79,12 @@ class GroupRepositoryImpl(
         }
     }
 
+    override suspend fun getGroupsForCurrentUser(): List<Group> {
+        return firebaseService.getGroupsForCurrentUser().map { dto ->
+            resolveGroup(dto)
+        }
+    }
+
     override suspend fun getGroupShoppingListItems(groupId: String): List<ShoppingListItem> {
         val dtoList = firebaseService.getGroupShoppingListItems(groupId)
         return resolveGroupShoppingList(dtoList)
