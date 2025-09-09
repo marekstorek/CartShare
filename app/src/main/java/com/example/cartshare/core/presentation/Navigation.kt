@@ -31,8 +31,9 @@ fun Navigation() {
             val groupId = backStackEntry.arguments?.getString("groupId") ?: ""
             GroupDetailScreen(navController, groupId)
         }
-        composable(Screen.AddShoppingListItem.route) {
-            AddShoppingListItemScreen(navController, onItemAdded = { navController.popBackStack() })
+        composable(Screen.AddShoppingListItem.route) { backStackEntry ->
+            val groupId = backStackEntry.arguments?.getString("groupId") ?: ""
+            AddShoppingListItemScreen(navController, groupId = groupId)
         }
     }
 }

@@ -12,6 +12,8 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -25,26 +27,17 @@ import com.example.cartshare.core.presentation.components.DropDownTextInput
 import com.example.cartshare.core.presentation.components.NumberInput
 import com.example.cartshare.core.presentation.components.PrimaryButton
 import com.example.cartshare.core.presentation.components.TextInput
-import com.example.cartshare.core.presentation.home.MockData
-import com.example.cartshare.features.product.domain.model.MeasurementType
+import org.koin.androidx.compose.koinViewModel
 
 @Composable
 fun AddShoppingListItemScreen(
     navController: NavController,
-    onItemAdded: () -> Unit,
+    viewModel: AddShoppingListItemViewModel = koinViewModel(),
+    groupId: String = "",
 ) {
-    var itemName by remember { mutableStateOf("") }
+    val uiState by viewModel.uiState.collectAsState()
 
-    var quantity by remember { mutableStateOf("1") }
-
-    val measurementTypes = MockData.measurementTypes
-
-    var selectedMeasurementType by remember { mutableStateOf<MeasurementType?>(null) }
     var measurementDropdownExpanded by remember { mutableStateOf(false) }
-
-    var note by remember { mutableStateOf("") }
-    var isUrgent by remember { mutableStateOf(false) }
-    var isOptional by remember { mutableStateOf(false) }
 
     Scaffold(
         topBar = {
@@ -65,8 +58,8 @@ fun AddShoppingListItemScreen(
         ) {
             // TODO make it DropDownTextInput
             TextInput(
-                value = itemName,
-                onValueChange = { itemName = it },
+                value = uiState.itemName,
+                onValueChange = { viewModel.onItemNameChanged(it) },
                 hint = "Item Name",
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -77,8 +70,8 @@ fun AddShoppingListItemScreen(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 NumberInput(
-                    value = quantity,
-                    onValueChange = { quantity = it },
+                    value = uiState.quantity,
+                    onValueChange = { viewModel.onQuantityChanged(it) },
                     hint = "Quantity*",
                     modifier = Modifier.weight(1f),
                 )
@@ -90,24 +83,22 @@ fun AddShoppingListItemScreen(
                         measurementDropdownExpanded = !measurementDropdownExpanded
                     },
                     modifier = Modifier.weight(1f),
-                    value = selectedMeasurementType?.name ?: "",
+                    value = uiState.selectedMeasurementType?.name ?: "",
                     menuItems = {
-                        measurementTypes.forEach { measurement ->
+                        uiState.measurementTypes.forEach { measurement ->
                             DropdownMenuItem(
                                 text = { Text(measurement.name) },
                                 onClick = {
-                                    selectedMeasurementType = measurement
                                     measurementDropdownExpanded = false
-                                    // TODO viewmodel action
+                                    viewModel.onMeasurementTypeSelected(measurement)
                                 },
                             )
                         }
                         DropdownMenuItem(
                             text = { Text("None") },
                             onClick = {
-                                selectedMeasurementType = null
+                                viewModel.onMeasurementTypeSelected(null)
                                 measurementDropdownExpanded = false
-                                // TODO viewmodel action
                             },
                         )
                     },
@@ -117,8 +108,8 @@ fun AddShoppingListItemScreen(
             TextInput(
                 hint = "Note",
                 modifier = Modifier.fillMaxWidth(),
-                onValueChange = { note = it },
-                value = note,
+                onValueChange = { viewModel.onNoteChanged(it) },
+                value = uiState.note,
                 maxLines = 5,
             )
 
@@ -127,8 +118,8 @@ fun AddShoppingListItemScreen(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Checkbox(
-                    checked = isUrgent,
-                    onCheckedChange = { isUrgent = it },
+                    checked = uiState.isUrgent,
+                    onCheckedChange = { viewModel.onIsUrgentChanged(it) },
                 )
                 Text(
                     text = "Mark as Urgent",
@@ -141,8 +132,8 @@ fun AddShoppingListItemScreen(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Checkbox(
-                    checked = isOptional,
-                    onCheckedChange = { isOptional = it },
+                    checked = uiState.isOptional,
+                    onCheckedChange = { viewModel.onIsOptionalChanged(it) },
                 )
                 Text(
                     text = "Mark as Optional",
@@ -153,10 +144,15 @@ fun AddShoppingListItemScreen(
             PrimaryButton(
                 text = "Add Item",
                 onClick = {
-                    onItemAdded()
+                    viewModel.addShoppingListItem(groupId)
                 },
                 modifier = Modifier.fillMaxWidth(),
             )
+        }
+    }
+    if (uiState.isItemAddedSuccessfully) {
+        LaunchedEffect(Unit) {
+            navController.navigateUp()
         }
     }
 }

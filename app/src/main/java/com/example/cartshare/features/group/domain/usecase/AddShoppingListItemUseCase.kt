@@ -8,9 +8,9 @@ class AddShoppingListItemUseCase(private val groupRepository: GroupRepository) {
         groupId: String,
         shoppingListItem: ShoppingListItem,
     ) {
-        if (groupId.isBlank()) {
-            throw IllegalArgumentException("Group id cannot be blank")
-        }
+//        if (groupId.isBlank()) {
+//            throw IllegalArgumentException("Group id cannot be blank")
+//        }
         // TODO check if item isn't already in
         groupRepository.addShoppingListItem(groupId, shoppingListItem)
     }
