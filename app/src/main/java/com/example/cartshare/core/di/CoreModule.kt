@@ -1,7 +1,7 @@
 package com.example.cartshare.core.di
 
 import com.example.cartshare.core.data.firebase.FirebaseService
-import com.example.cartshare.core.data.repository.UserRepositoryImpl
+import com.example.cartshare.core.data.repository.FakeUserRepositoryImpl
 import com.example.cartshare.core.domain.repository.UserRepository
 import com.example.cartshare.core.domain.usecase.GetAllUsersUseCase
 import com.example.cartshare.core.domain.usecase.GetCurrentUserUseCase
@@ -22,7 +22,8 @@ val coreModule =
             FirebaseService(FirebaseFirestore.getInstance(), auth = FirebaseAuth.getInstance())
         }
         single<UserRepository> {
-            UserRepositoryImpl(get())
+            // UserRepositoryImpl(get())
+            FakeUserRepositoryImpl()
         }
         factory {
             GetAllUsersUseCase(get())

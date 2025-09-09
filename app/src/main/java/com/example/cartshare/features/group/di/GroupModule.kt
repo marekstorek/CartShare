@@ -1,6 +1,6 @@
 package com.example.cartshare.features.group.di
 
-import com.example.cartshare.features.group.data.repository.GroupRepositoryImpl
+import com.example.cartshare.features.group.data.repository.FakeGroupRepositoryImpl
 import com.example.cartshare.features.group.domain.repository.GroupRepository
 import com.example.cartshare.features.group.domain.usecase.AddShoppingListItemUseCase
 import com.example.cartshare.features.group.domain.usecase.AddUserToGroupUseCase
@@ -19,7 +19,8 @@ import org.koin.dsl.module
 val groupModule =
     module {
         single<GroupRepository> {
-            GroupRepositoryImpl(get(), get(), get(), get())
+            // GroupRepositoryImpl(get(), get(), get(), get())
+            FakeGroupRepositoryImpl()
         }
         factory { AddShoppingListItemUseCase(get()) }
         factory { AddUserToGroupUseCase(get()) }

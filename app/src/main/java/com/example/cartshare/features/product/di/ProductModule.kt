@@ -1,6 +1,8 @@
 package com.example.cartshare.features.product.di
 
-import com.example.cartshare.features.product.data.repository.CategoryRepositoryImpl
+import com.example.cartshare.features.product.data.repository.FakeCategoryRepositoryImpl
+import com.example.cartshare.features.product.data.repository.FakeMeasurementTypeRepositoryImpl
+import com.example.cartshare.features.product.data.repository.FakeProductRepositoryImpl
 import com.example.cartshare.features.product.data.repository.MeasurementTypeRepositoryImpl
 import com.example.cartshare.features.product.data.repository.ProductRepositoryImpl
 import com.example.cartshare.features.product.domain.repository.CategoryRepository
@@ -18,13 +20,16 @@ import org.koin.dsl.module
 val productModule =
     module {
         single<CategoryRepository> {
-            CategoryRepositoryImpl(get())
+            // CategoryRepositoryImpl(get())
+            FakeCategoryRepositoryImpl()
         }
         single<MeasurementTypeRepository> {
-            MeasurementTypeRepositoryImpl(get())
+            // MeasurementTypeRepositoryImpl(get())
+            FakeMeasurementTypeRepositoryImpl()
         }
         single<ProductRepository> {
-            ProductRepositoryImpl(get(), get(), get())
+            // ProductRepositoryImpl(get(), get(), get())
+            FakeProductRepositoryImpl()
         }
         factory { CreateProductUseCase(get()) }
         factory { GetAllCategoriesUseCase(get()) }
