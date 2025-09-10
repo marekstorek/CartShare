@@ -26,9 +26,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import com.example.cartshare.core.data.MockData
+import com.example.cartshare.core.presentation.Screen
 import com.example.cartshare.core.presentation.components.BackTopBar
 import com.example.cartshare.core.presentation.components.ShoppingListItemCard
-import com.example.cartshare.features.group.presentation.home.MockData
 import com.example.cartshare.features.group.presentation.components.GroupInfoHeader
 import com.example.cartshare.features.group.presentation.components.InviteDialog
 import com.example.cartshare.features.group.presentation.components.MembersDialog
@@ -98,7 +99,7 @@ fun GroupDetailScreen(
         floatingActionButton = {
             FloatingActionButton(
                 onClick = {
-                    // TODO: Navigate to add item screen
+                    navController.navigate(Screen.AddShoppingListItem.createRoute(groupId))
                 },
             ) {
                 Icon(
