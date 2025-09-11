@@ -6,6 +6,9 @@ import com.example.cartshare.features.group.domain.model.ShoppingListItem
 import com.example.cartshare.features.product.domain.model.Category
 import com.example.cartshare.features.product.domain.model.MeasurementType
 import com.example.cartshare.features.product.domain.model.Product
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.update
 import java.time.Instant
 import java.time.temporal.ChronoUnit
 
@@ -191,5 +194,24 @@ object MockData {
             owner = user1,
         )
 
-    var mockGroups = listOf(familyGroup, officeGroup, weekendGroup)
+    private val _mockGroups = MutableStateFlow(listOf(familyGroup, officeGroup, weekendGroup))
+    val mockGroups: StateFlow<List<Group>> = _mockGroups
+
+    fun addMockGroup(group: Group) {
+        _mockGroups.update { currentGroups ->
+            currentGroups + group
+        }
+    }
+
+    fun updateMockGroup(group: Group) {
+        _mockGroups.update { currentGroups ->
+            currentGroups.map { if (it.id == group.id) group else it }
+        }
+    }
+
+    fun deleteMockGroup(groupId: String) {
+        _mockGroups.update { currentGroups ->
+            currentGroups.filter { it.id != groupId }
+        }
+    }
 }

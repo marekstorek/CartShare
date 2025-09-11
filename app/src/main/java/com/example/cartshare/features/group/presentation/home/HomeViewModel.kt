@@ -5,9 +5,12 @@ import androidx.lifecycle.viewModelScope
 import com.example.cartshare.features.group.domain.model.Group
 import com.example.cartshare.features.group.domain.usecase.GetGroupsForCurrentUserUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
 
 data class HomeUiState(
     val groups: List<Group> = emptyList(),
@@ -17,22 +20,18 @@ data class HomeUiState(
 )
 
 class HomeViewModel(private val getGroupsForCurrentUserUseCase: GetGroupsForCurrentUserUseCase) : ViewModel() {
-    private val _uiState = MutableStateFlow(HomeUiState())
-    val uiState: StateFlow<HomeUiState> = _uiState
 
-    init {
-        fetchGroups()
-    }
-
-    private fun fetchGroups() {
-        viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true) }
-            try {
-                val groups = getGroupsForCurrentUserUseCase()
-                _uiState.update { it.copy(groups = groups, isLoading = false, isSuccess = true, error = null) }
-            } catch (e: Exception) {
-                _uiState.update { it.copy(error = e.message, isLoading = false, isSuccess = false) }
+    val uiState: StateFlow<HomeUiState> =
+        getGroupsForCurrentUserUseCase()
+            .map { groups ->
+                HomeUiState(groups = groups, isLoading = false)
             }
-        }
-    }
+            .catch { e ->
+                emit(HomeUiState(error = e.message, isLoading = false))
+            }
+            .stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(5000),
+                initialValue = HomeUiState(isLoading = true),
+            )
 }

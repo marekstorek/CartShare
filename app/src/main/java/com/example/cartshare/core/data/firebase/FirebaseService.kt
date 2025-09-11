@@ -10,6 +10,10 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.snapshots
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.tasks.await
 
 class FirebaseService(
@@ -124,10 +128,11 @@ class FirebaseService(
         return snapshot.mapNotNull { it.toObject(GroupDto::class.java) }
     }
 
-    suspend fun getGroupsForCurrentUser(): List<GroupDto> {
-        val userId = getCurrentUserId() ?: return emptyList()
-        val snapshot = groups.whereArrayContains("membersIds", userId).get().await()
-        return snapshot.mapNotNull { it.toObject(GroupDto::class.java) }
+    fun getGroupsForCurrentUser(): Flow<List<GroupDto>> {
+        val userId = getCurrentUserId() ?: return emptyFlow()
+        return groups.whereArrayContains("membersIds", userId).snapshots().map { qS ->
+            qS.toObjects(GroupDto::class.java)
+        }
     }
 
     suspend fun getGroupShoppingListItems(groupId: String): List<ShoppingListItemDto> {

@@ -5,6 +5,8 @@ import com.example.cartshare.core.domain.model.User
 import com.example.cartshare.features.group.domain.model.Group
 import com.example.cartshare.features.group.domain.model.ShoppingListItem
 import com.example.cartshare.features.group.domain.repository.GroupRepository
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 import java.util.UUID
 
 class FakeGroupRepositoryImpl : GroupRepository {
@@ -22,34 +24,25 @@ class FakeGroupRepositoryImpl : GroupRepository {
                 name,
                 owner,
             )
-
-        MockData.mockGroups += group
+        MockData.addMockGroup(group)
         return group
     }
 
     override suspend fun deleteGroup(groupId: String) {
-        val index = MockData.mockGroups.indexOfFirst { it.id == groupId }
-        if (index == -1) {
-            throw Exception("Group not found")
-        } else {
-            val updatedGroups = MockData.mockGroups.toMutableList()
-            updatedGroups.removeAt(index)
-            MockData.mockGroups = updatedGroups
-        }
+        MockData.deleteMockGroup(groupId)
     }
 
     override suspend fun addUser(
         groupId: String,
         user: User,
     ) {
-        val index = MockData.mockGroups.indexOfFirst { it.id == groupId }
+        val index = MockData.mockGroups.value.indexOfFirst { it.id == groupId }
         if (index == -1) {
             throw Exception("Group not found")
         } else {
-            val updatedGroups = MockData.mockGroups.toMutableList()
+            val updatedGroups = MockData.mockGroups.value.toMutableList()
             val updatedGroup = updatedGroups[index].copy(members = updatedGroups[index].members + user)
-            updatedGroups[index] = updatedGroup
-            MockData.mockGroups = updatedGroups
+            MockData.updateMockGroup(updatedGroup)
         }
     }
 
@@ -57,37 +50,38 @@ class FakeGroupRepositoryImpl : GroupRepository {
         groupId: String,
         userId: String,
     ) {
-        val index = MockData.mockGroups.indexOfFirst { it.id == groupId }
+        val index = MockData.mockGroups.value.indexOfFirst { it.id == groupId }
         if (index == -1) {
             throw Exception("Group not found")
         } else {
-            val updatedGroups = MockData.mockGroups.toMutableList()
+            val updatedGroups = MockData.mockGroups.value.toMutableList()
             val updatedGroup =
                 updatedGroups[index].copy(members = updatedGroups[index].members.filter { it.id != userId })
             if (updatedGroup.owner.id == userId) {
                 throw Exception("Cannot remove owner")
             }
-            updatedGroups[index] = updatedGroup
-            MockData.mockGroups = updatedGroups
+            MockData.updateMockGroup(updatedGroup)
         }
     }
 
     override suspend fun getGroupById(groupId: String): Group? {
-        return MockData.mockGroups.find { it.id == groupId }
+        return MockData.mockGroups.value.find { it.id == groupId }
     }
 
     override suspend fun getAllGroups(): List<Group> {
-        return MockData.mockGroups
+        return MockData.mockGroups.value
     }
 
-    override suspend fun getGroupsForCurrentUser(): List<Group> {
-        return MockData.mockGroups.filter {
-            it.members.map { it.id }.contains(MockData.currentUser?.id)
+    override fun getGroupsForCurrentUser(): Flow<List<Group>> {
+        return MockData.mockGroups.map { groups ->
+            groups.filter { group ->
+                group.members.any { it.id == MockData.currentUser?.id }
+            }
         }
     }
 
     override suspend fun getGroupShoppingListItems(groupId: String): List<ShoppingListItem> {
-        val group = MockData.mockGroups.find { it.id == groupId }
+        val group = MockData.mockGroups.value.find { it.id == groupId }
         return group?.listItems ?: emptyList()
     }
 
@@ -95,14 +89,13 @@ class FakeGroupRepositoryImpl : GroupRepository {
         groupId: String,
         shoppingListItem: ShoppingListItem,
     ) {
-        val index = MockData.mockGroups.indexOfFirst { it.id == groupId }
+        val index = MockData.mockGroups.value.indexOfFirst { it.id == groupId }
         if (index == -1) {
             throw Exception("Group not found")
         } else {
-            val updatedGroups = MockData.mockGroups.toMutableList()
+            val updatedGroups = MockData.mockGroups.value.toMutableList()
             val updatedGroup = updatedGroups[index].copy(listItems = updatedGroups[index].listItems + shoppingListItem)
-            updatedGroups[index] = updatedGroup
-            MockData.mockGroups = updatedGroups
+            MockData.updateMockGroup(updatedGroup)
         }
     }
 
@@ -110,15 +103,14 @@ class FakeGroupRepositoryImpl : GroupRepository {
         groupId: String,
         shoppingListItemId: String,
     ) {
-        val index = MockData.mockGroups.indexOfFirst { it.id == groupId }
+        val index = MockData.mockGroups.value.indexOfFirst { it.id == groupId }
         if (index == -1) {
             throw Exception("Group not found")
         } else {
-            val updatedGroups = MockData.mockGroups.toMutableList()
+            val updatedGroups = MockData.mockGroups.value.toMutableList()
             val updatedGroup =
                 updatedGroups[index].copy(listItems = updatedGroups[index].listItems.filter { it.id != shoppingListItemId })
-            updatedGroups[index] = updatedGroup
-            MockData.mockGroups = updatedGroups
+            MockData.updateMockGroup(updatedGroup)
         }
     }
 }

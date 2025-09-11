@@ -3,6 +3,7 @@ package com.example.cartshare.features.group.domain.repository
 import com.example.cartshare.core.domain.model.User
 import com.example.cartshare.features.group.domain.model.Group
 import com.example.cartshare.features.group.domain.model.ShoppingListItem
+import kotlinx.coroutines.flow.Flow
 
 interface GroupRepository {
     suspend fun createGroup(
@@ -26,7 +27,7 @@ interface GroupRepository {
 
     suspend fun getAllGroups(): List<Group>
 
-    suspend fun getGroupsForCurrentUser(): List<Group>
+    fun getGroupsForCurrentUser(): Flow<List<Group>>
 
     suspend fun getGroupShoppingListItems(groupId: String): List<ShoppingListItem>
 
