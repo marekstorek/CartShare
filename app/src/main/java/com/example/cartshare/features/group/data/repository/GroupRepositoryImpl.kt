@@ -15,6 +15,8 @@ import com.example.cartshare.features.product.domain.repository.MeasurementTypeR
 import com.example.cartshare.features.product.domain.repository.ProductRepository
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.mapLatest
 
 class GroupRepositoryImpl(
     private val firebaseService: FirebaseService,
@@ -79,9 +81,11 @@ class GroupRepositoryImpl(
         }
     }
 
-    override suspend fun getGroupsForCurrentUser(): List<Group> {
-        return firebaseService.getGroupsForCurrentUser().map { dto ->
-            resolveGroup(dto)
+    override fun getGroupsForCurrentUser(): Flow<List<Group>> {
+        return firebaseService.getGroupsForCurrentUser().mapLatest { dtoList ->
+            dtoList.map { dto ->
+                resolveGroup(dto)
+            }
         }
     }
 
