@@ -16,4 +16,6 @@ sealed class Screen(val route: String, val title: String) {
     object AddShoppingListItem : Screen("new_shopping_list_item/{groupId}", "New List Item") {
         fun createRoute(groupId: String) = "new_shopping_list_item/$groupId"
     }
+
+    object CreateGroup : Screen("create_group", "Create Group")
 }

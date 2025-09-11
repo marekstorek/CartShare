@@ -8,6 +8,7 @@ import com.example.cartshare.core.presentation.auth.LogInScreen
 import com.example.cartshare.core.presentation.auth.SignUpScreen
 import com.example.cartshare.core.presentation.auth.WelcomeScreen
 import com.example.cartshare.features.group.presentation.AddShoppingListItemScreen
+import com.example.cartshare.features.group.presentation.CreateNewGroupScreen
 import com.example.cartshare.features.group.presentation.GroupDetailScreen
 import com.example.cartshare.features.group.presentation.home.HomeScreen
 
@@ -34,6 +35,9 @@ fun Navigation() {
         composable(Screen.AddShoppingListItem.route) { backStackEntry ->
             val groupId = backStackEntry.arguments?.getString("groupId") ?: ""
             AddShoppingListItemScreen(navController, groupId = groupId)
+        }
+        composable(Screen.CreateGroup.route) {
+            CreateNewGroupScreen(navController)
         }
     }
 }

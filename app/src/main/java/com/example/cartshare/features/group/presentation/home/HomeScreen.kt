@@ -57,7 +57,7 @@ fun HomeScreen(
             },
             floatingActionButton = {
                 FloatingActionButton(onClick = {
-                    // TODO navigate to NewGroupScreen
+                    navController.navigate(Screen.CreateGroup.route)
                 }) {
                     Icon(imageVector = Icons.Default.Add, null)
                 }
