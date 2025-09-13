@@ -118,9 +118,10 @@ class FirebaseService(
         groups.document(groupId).delete().await()
     }
 
-    suspend fun getGroupById(groupId: String): GroupDto? {
-        val snapshot = groups.document(groupId).get().await()
-        return snapshot.toObject(GroupDto::class.java)
+    fun getGroupById(groupId: String): Flow<GroupDto?> {
+        return groups.document(groupId).snapshots().map {
+            it.toObject(GroupDto::class.java)
+        }
     }
 
     suspend fun getAllGroups(): List<GroupDto> {
@@ -130,14 +131,15 @@ class FirebaseService(
 
     fun getGroupsForCurrentUser(): Flow<List<GroupDto>> {
         val userId = getCurrentUserId() ?: return emptyFlow()
-        return groups.whereArrayContains("membersIds", userId).snapshots().map { qS ->
-            qS.toObjects(GroupDto::class.java)
+        return groups.whereArrayContains("membersIds", userId).snapshots().map {
+            it.toObjects(GroupDto::class.java)
         }
     }
 
-    suspend fun getGroupShoppingListItems(groupId: String): List<ShoppingListItemDto> {
-        val snapshot = shoppingListCollection(groupId).get().await()
-        return snapshot.mapNotNull { it.toObject(ShoppingListItemDto::class.java) }
+    fun getGroupShoppingListItems(groupId: String): Flow<List<ShoppingListItemDto>> {
+        return shoppingListCollection(groupId).snapshots().map {
+            it.toObjects(ShoppingListItemDto::class.java)
+        }
     }
 
     suspend fun addShoppingListItem(

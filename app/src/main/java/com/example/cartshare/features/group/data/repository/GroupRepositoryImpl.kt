@@ -16,6 +16,7 @@ import com.example.cartshare.features.product.domain.repository.ProductRepositor
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.mapLatest
 
 class GroupRepositoryImpl(
@@ -66,14 +67,11 @@ class GroupRepositoryImpl(
         firebaseService.removeUser(groupId, userId)
     }
 
-    override suspend fun getGroupById(groupId: String): Group? =
-        coroutineScope {
-            val dto = firebaseService.getGroupById(groupId) ?: return@coroutineScope null
-
-            val group = resolveGroup(dto)
-
-            return@coroutineScope group
+    override fun getGroupById(groupId: String): Flow<Group?> {
+        return firebaseService.getGroupById(groupId).mapLatest { dto ->
+            if (dto == null) null else resolveGroup(dto)
         }
+    }
 
     override suspend fun getAllGroups(): List<Group> {
         return firebaseService.getAllGroups().map { dto ->
@@ -89,9 +87,10 @@ class GroupRepositoryImpl(
         }
     }
 
-    override suspend fun getGroupShoppingListItems(groupId: String): List<ShoppingListItem> {
-        val dtoList = firebaseService.getGroupShoppingListItems(groupId)
-        return resolveGroupShoppingList(dtoList)
+    override fun getGroupShoppingListItems(groupId: String): Flow<List<ShoppingListItem>> {
+        return firebaseService.getGroupShoppingListItems(groupId).mapLatest { dtoList ->
+            resolveGroupShoppingList(dtoList)
+        }
     }
 
     override suspend fun addShoppingListItem(
@@ -120,7 +119,11 @@ class GroupRepositoryImpl(
                 dto.membersIds.map { memberId ->
                     async { userRepository.getUserById(memberId) }
                 }
-            val listItemsDeferred = async { getGroupShoppingListItems(dto.id) }
+            val listItemsDeferred =
+                async {
+                    val dtoList = firebaseService.getGroupShoppingListItems(dto.id).first()
+                    resolveGroupShoppingList(dtoList)
+                }
 
             val members = membersDeferred.mapNotNull { it.await() }
             val listItems = listItemsDeferred.await()

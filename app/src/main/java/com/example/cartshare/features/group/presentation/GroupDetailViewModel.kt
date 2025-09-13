@@ -3,14 +3,21 @@ package com.example.cartshare.features.group.presentation
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.cartshare.features.group.domain.model.Group
+import com.example.cartshare.features.group.domain.model.ShoppingListItem
 import com.example.cartshare.features.group.domain.usecase.GetGroupByIdUseCase
+import com.example.cartshare.features.group.domain.usecase.GetGroupShoppingListUseCase
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
 
 data class GroupDetailUiState(
     val group: Group? = null,
+    val shoppingListItems: List<ShoppingListItem> = emptyList(),
     val showMenu: Boolean = false,
     val showMembersDialog: Boolean = false,
     val showInviteDialog: Boolean = false,
@@ -19,47 +26,65 @@ data class GroupDetailUiState(
     val isSuccess: Boolean = false,
 )
 
-class GroupDetailViewModel(private val getGroupByIdUseCase: GetGroupByIdUseCase, private val groupId: String) : ViewModel() {
-    private val _uiState = MutableStateFlow(GroupDetailUiState())
-    val uiState: StateFlow<GroupDetailUiState> = _uiState
+class GroupDetailViewModel(
+    private val getGroupByIdUseCase: GetGroupByIdUseCase,
+    private val getShoppingListItemsUseCase: GetGroupShoppingListUseCase,
+    private val groupId: String,
+) : ViewModel() {
 
-    init {
-        getGroupById(groupId)
-    }
+    private val groupFlow: Flow<Group?> =
+        getGroupByIdUseCase(groupId)
+            .catch {
+                emit(null)
+            }
+    private val shoppingListItemsFlow: Flow<List<ShoppingListItem>> =
+        getShoppingListItemsUseCase(groupId)
+            .catch {
+                emit(emptyList())
+            }
+    private val dialogStateFlow = MutableStateFlow(DialogStates())
+    data class DialogStates(
+        val showMenu: Boolean = false,
+        val showMembersDialog: Boolean = false,
+        val showInviteDialog: Boolean = false,
+    )
+
+    val uiState: StateFlow<GroupDetailUiState> =
+        combine(groupFlow, shoppingListItemsFlow, dialogStateFlow) { group, items, dialogs ->
+            GroupDetailUiState(
+                group = group,
+                shoppingListItems = items,
+                showMenu = dialogs.showMenu,
+                showMembersDialog = dialogs.showMembersDialog,
+                showInviteDialog = dialogs.showInviteDialog,
+            )
+        }.stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = GroupDetailUiState(isLoading = true),
+        )
 
     fun onMenuClick() {
-        _uiState.update { it.copy(showMenu = true) }
+        dialogStateFlow.update { it.copy(showMenu = !it.showMenu) }
     }
 
     fun dismissMenu() {
-        _uiState.update { it.copy(showMenu = false) }
+        dialogStateFlow.update { it.copy(showMenu = false) }
     }
 
     fun showMembersDialog() {
-        _uiState.update { it.copy(showMembersDialog = true) }
+        dialogStateFlow.update { it.copy(showMembersDialog = true) }
     }
 
     fun dismissMembersDialog() {
-        _uiState.update { it.copy(showMembersDialog = false) }
+        dialogStateFlow.update { it.copy(showMembersDialog = false) }
     }
 
     fun showInviteDialog() {
-        _uiState.update { it.copy(showInviteDialog = true) }
+        dialogStateFlow.update { it.copy(showInviteDialog = true) }
     }
 
     fun dismissInviteDialog() {
-        _uiState.update { it.copy(showInviteDialog = false) }
-    }
-
-    private fun getGroupById(groupId: String) {
-        viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true) }
-            try {
-                val group = getGroupByIdUseCase(groupId)
-                _uiState.update { it.copy(group = group, isLoading = false, isSuccess = true) }
-            } catch (e: Exception) {
-                _uiState.update { it.copy(error = e.message, isLoading = false, isSuccess = false) }
-            }
-        }
+        dialogStateFlow.update { it.copy(showInviteDialog = false) }
     }
 }

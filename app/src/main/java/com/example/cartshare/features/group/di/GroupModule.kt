@@ -42,7 +42,7 @@ val groupModule =
             AddShoppingListItemViewModel(get(), get(), get())
         }
         viewModel { (groupId: String) ->
-            GroupDetailViewModel(get(), groupId = groupId)
+            GroupDetailViewModel(get(), get(), groupId = groupId)
         }
         viewModel {
             CreateNewGroupViewModel(get(), get())

@@ -23,13 +23,13 @@ interface GroupRepository {
         userId: String,
     )
 
-    suspend fun getGroupById(groupId: String): Group?
+    fun getGroupById(groupId: String): Flow<Group?>
 
     suspend fun getAllGroups(): List<Group>
 
     fun getGroupsForCurrentUser(): Flow<List<Group>>
 
-    suspend fun getGroupShoppingListItems(groupId: String): List<ShoppingListItem>
+    fun getGroupShoppingListItems(groupId: String): Flow<List<ShoppingListItem>>
 
     suspend fun addShoppingListItem(
         groupId: String,

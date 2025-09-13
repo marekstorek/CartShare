@@ -7,6 +7,7 @@ import com.example.cartshare.features.group.domain.model.ShoppingListItem
 import com.example.cartshare.features.group.domain.repository.GroupRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.mapLatest
 import java.util.UUID
 
 class FakeGroupRepositoryImpl : GroupRepository {
@@ -64,8 +65,8 @@ class FakeGroupRepositoryImpl : GroupRepository {
         }
     }
 
-    override suspend fun getGroupById(groupId: String): Group? {
-        return MockData.mockGroups.value.find { it.id == groupId }
+    override fun getGroupById(groupId: String): Flow<Group?> {
+        return MockData.mockGroups.mapLatest { it.find { it.id == groupId } }
     }
 
     override suspend fun getAllGroups(): List<Group> {
@@ -80,9 +81,10 @@ class FakeGroupRepositoryImpl : GroupRepository {
         }
     }
 
-    override suspend fun getGroupShoppingListItems(groupId: String): List<ShoppingListItem> {
-        val group = MockData.mockGroups.value.find { it.id == groupId }
-        return group?.listItems ?: emptyList()
+    override fun getGroupShoppingListItems(groupId: String): Flow<List<ShoppingListItem>> {
+        return MockData.mockGroups.map { groups ->
+            groups.find { it.id == groupId }?.listItems ?: emptyList()
+        }
     }
 
     override suspend fun addShoppingListItem(
