@@ -9,9 +9,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -21,16 +18,15 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import com.example.cartshare.R
 import com.example.cartshare.core.presentation.Screen
 import com.example.cartshare.core.presentation.components.BackTopBar
 import com.example.cartshare.core.presentation.components.ShoppingListItemCard
 import com.example.cartshare.features.group.presentation.components.GroupInfoHeader
-import com.example.cartshare.features.group.presentation.components.InviteDialog
-import com.example.cartshare.features.group.presentation.components.MembersDialog
 import org.koin.androidx.compose.koinViewModel
 import org.koin.core.parameter.parametersOf
 
@@ -64,30 +60,10 @@ fun GroupDetailScreen(
                 title = uiState.group?.name ?: "Group",
                 onBackClick = { navController.navigateUp() },
                 actions = {
-                    IconButton(onClick = { viewModel.onMenuClick() }) {
+                    IconButton(onClick = { navController.navigate(Screen.GroupSettings.createRoute(groupId)) }) {
                         Icon(
-                            imageVector = Icons.Default.MoreVert,
+                            painter = painterResource(R.drawable.ic_tune_24),
                             contentDescription = "Menu",
-                        )
-                    }
-
-                    DropdownMenu(
-                        expanded = uiState.showMenu,
-                        onDismissRequest = { viewModel.dismissMenu() },
-                    ) {
-                        DropdownMenuItem(
-                            text = { Text("View Members") },
-                            onClick = {
-                                viewModel.dismissMenu()
-                                viewModel.showMembersDialog()
-                            },
-                        )
-                        DropdownMenuItem(
-                            text = { Text("Share Invite") },
-                            onClick = {
-                                viewModel.dismissMenu()
-                                viewModel.showInviteDialog()
-                            },
                         )
                     }
                 },
@@ -124,20 +100,5 @@ fun GroupDetailScreen(
                 )
             }
         }
-    }
-
-    if (uiState.showMembersDialog) {
-        MembersDialog(
-            group = uiState.group!!,
-            onDismiss = { viewModel.dismissMembersDialog() },
-        )
-    }
-
-    if (uiState.showInviteDialog) {
-        InviteDialog(
-            inviteCode = uiState.group!!.inviteCode,
-            groupName = uiState.group!!.name,
-            onDismiss = { viewModel.dismissInviteDialog() },
-        )
     }
 }

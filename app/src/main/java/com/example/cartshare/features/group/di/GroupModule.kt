@@ -15,6 +15,7 @@ import com.example.cartshare.features.group.domain.usecase.RemoveUserFromGroupUs
 import com.example.cartshare.features.group.presentation.AddShoppingListItemViewModel
 import com.example.cartshare.features.group.presentation.CreateNewGroupViewModel
 import com.example.cartshare.features.group.presentation.GroupDetailViewModel
+import com.example.cartshare.features.group.presentation.GroupSettingsViewModel
 import com.example.cartshare.features.group.presentation.home.HomeViewModel
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
@@ -46,5 +47,8 @@ val groupModule =
         }
         viewModel {
             CreateNewGroupViewModel(get(), get())
+        }
+        viewModel {
+            GroupSettingsViewModel()
         }
     }

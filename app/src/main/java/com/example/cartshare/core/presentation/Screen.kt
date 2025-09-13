@@ -1,6 +1,7 @@
 package com.example.cartshare.core.presentation
 
 sealed class Screen(val route: String, val title: String) {
+
     object Welcome : Screen("welcome", "Welcome")
 
     object Login : Screen("login", "Log In")
@@ -18,4 +19,8 @@ sealed class Screen(val route: String, val title: String) {
     }
 
     object CreateGroup : Screen("create_group", "Create Group")
+
+    object GroupSettings: Screen("group_settings/{groupId}", "Group Settings") {
+        fun createRoute(groupId: String) = "group_settings/$groupId"
+    }
 }

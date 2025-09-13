@@ -19,8 +19,6 @@ data class GroupDetailUiState(
     val group: Group? = null,
     val shoppingListItems: List<ShoppingListItem> = emptyList(),
     val showMenu: Boolean = false,
-    val showMembersDialog: Boolean = false,
-    val showInviteDialog: Boolean = false,
     val isLoading: Boolean = false,
     val error: String? = null,
     val isSuccess: Boolean = false,
@@ -41,50 +39,16 @@ class GroupDetailViewModel(
             .catch {
                 emit(emptyList())
             }
-    private val dialogStateFlow = MutableStateFlow(DialogStates())
-
-    data class DialogStates(
-        val showMenu: Boolean = false,
-        val showMembersDialog: Boolean = false,
-        val showInviteDialog: Boolean = false,
-    )
 
     val uiState: StateFlow<GroupDetailUiState> =
-        combine(groupFlow, shoppingListItemsFlow, dialogStateFlow) { group, items, dialogs ->
+        combine(groupFlow, shoppingListItemsFlow) { group, items ->
             GroupDetailUiState(
                 group = group,
                 shoppingListItems = items,
-                showMenu = dialogs.showMenu,
-                showMembersDialog = dialogs.showMembersDialog,
-                showInviteDialog = dialogs.showInviteDialog,
             )
         }.stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000),
             initialValue = GroupDetailUiState(isLoading = true),
         )
-
-    fun onMenuClick() {
-        dialogStateFlow.update { it.copy(showMenu = !it.showMenu) }
-    }
-
-    fun dismissMenu() {
-        dialogStateFlow.update { it.copy(showMenu = false) }
-    }
-
-    fun showMembersDialog() {
-        dialogStateFlow.update { it.copy(showMembersDialog = true) }
-    }
-
-    fun dismissMembersDialog() {
-        dialogStateFlow.update { it.copy(showMembersDialog = false) }
-    }
-
-    fun showInviteDialog() {
-        dialogStateFlow.update { it.copy(showInviteDialog = true) }
-    }
-
-    fun dismissInviteDialog() {
-        dialogStateFlow.update { it.copy(showInviteDialog = false) }
-    }
 }

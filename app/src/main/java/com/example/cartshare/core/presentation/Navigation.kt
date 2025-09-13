@@ -10,6 +10,7 @@ import com.example.cartshare.core.presentation.auth.WelcomeScreen
 import com.example.cartshare.features.group.presentation.AddShoppingListItemScreen
 import com.example.cartshare.features.group.presentation.CreateNewGroupScreen
 import com.example.cartshare.features.group.presentation.GroupDetailScreen
+import com.example.cartshare.features.group.presentation.GroupSettingsScreen
 import com.example.cartshare.features.group.presentation.home.HomeScreen
 
 @Composable
@@ -38,6 +39,9 @@ fun Navigation() {
         }
         composable(Screen.CreateGroup.route) {
             CreateNewGroupScreen(navController)
+        }
+        composable(Screen.GroupSettings.route) {
+            GroupSettingsScreen(navController)
         }
     }
 }
