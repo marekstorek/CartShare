@@ -3,8 +3,6 @@ package com.example.cartshare.features.product.di
 import com.example.cartshare.features.product.data.repository.FakeCategoryRepositoryImpl
 import com.example.cartshare.features.product.data.repository.FakeMeasurementTypeRepositoryImpl
 import com.example.cartshare.features.product.data.repository.FakeProductRepositoryImpl
-import com.example.cartshare.features.product.data.repository.MeasurementTypeRepositoryImpl
-import com.example.cartshare.features.product.data.repository.ProductRepositoryImpl
 import com.example.cartshare.features.product.domain.repository.CategoryRepository
 import com.example.cartshare.features.product.domain.repository.MeasurementTypeRepository
 import com.example.cartshare.features.product.domain.repository.ProductRepository

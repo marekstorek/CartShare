@@ -31,7 +31,6 @@ class GroupDetailViewModel(
     private val getShoppingListItemsUseCase: GetGroupShoppingListUseCase,
     private val groupId: String,
 ) : ViewModel() {
-
     private val groupFlow: Flow<Group?> =
         getGroupByIdUseCase(groupId)
             .catch {
@@ -43,6 +42,7 @@ class GroupDetailViewModel(
                 emit(emptyList())
             }
     private val dialogStateFlow = MutableStateFlow(DialogStates())
+
     data class DialogStates(
         val showMenu: Boolean = false,
         val showMembersDialog: Boolean = false,
