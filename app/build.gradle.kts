@@ -77,6 +77,9 @@ dependencies {
     implementation(libs.koin.androidx.compose)
     testImplementation(libs.koin.test.junit4)
 
+    // Icons
+    implementation(libs.androidx.material.icons.extended)
+
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.activity.compose)
