@@ -13,6 +13,8 @@ import kotlinx.coroutines.launch
 
 data class GroupSettingsUiState(
     val group: Group? = null,
+    val showInviteUserDialog: Boolean = false,
+    val inviteUserEmail: String = "",
     val isLoading: Boolean = false,
     val error: String? = null,
     val isSuccess: Boolean = false,
@@ -27,6 +29,22 @@ class GroupSettingsViewModel(
 
     init {
         getGroupById(groupId)
+    }
+
+    fun onShowInviteUserDialog() {
+        _uiState.update { it.copy(showInviteUserDialog = true) }
+    }
+
+    fun onDismissInviteUserDialog() {
+        _uiState.update { it.copy(showInviteUserDialog = false) }
+    }
+
+    fun onInviteUserEmailChange(email: String) {
+        _uiState.update { it.copy(inviteUserEmail = email) }
+    }
+
+    fun onInviteUserClick() {
+        // TODO
     }
 
     private fun getGroupById(groupId: String) {

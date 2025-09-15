@@ -49,7 +49,6 @@ fun GroupSettingsScreen(
     viewModel: GroupSettingsViewModel = koinViewModel(parameters = { parametersOf(groupId) }),
 ) {
     val uiState by viewModel.uiState.collectAsState()
-
     if (uiState.group == null || uiState.error != null) {
         Text("Something went wrong.")
         return
@@ -86,7 +85,7 @@ fun GroupSettingsScreen(
             }
             TextTitleLarge(text = "Members")
             AddMemberRow(onClick = {
-                // TODO navigate to add member screen
+                viewModel.onShowInviteUserDialog()
             })
             for (member in uiState.group!!.members.sortedWith(
                 compareByDescending<User> {
@@ -99,6 +98,13 @@ fun GroupSettingsScreen(
             }
             TextTitleLarge("History")
         }
+        InviteUserDialog(
+            isVisible = uiState.showInviteUserDialog,
+            value = uiState.inviteUserEmail,
+            onValueChange = { viewModel.onInviteUserEmailChange(it) },
+            onInviteClick = { viewModel.onInviteUserClick() },
+            onDismiss = { viewModel.onDismissInviteUserDialog() },
+        )
     }
 }
 
