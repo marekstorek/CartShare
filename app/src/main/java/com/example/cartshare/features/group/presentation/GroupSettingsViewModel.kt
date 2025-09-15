@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.cartshare.features.group.domain.model.Group
 import com.example.cartshare.features.group.domain.usecase.GetGroupByIdUseCase
+import com.example.cartshare.features.group.domain.usecase.InviteUserToGroupUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
@@ -22,6 +23,7 @@ data class GroupSettingsUiState(
 
 class GroupSettingsViewModel(
     private val getGroupByIdUseCase: GetGroupByIdUseCase,
+    private val inviteUserToGroupUseCase: InviteUserToGroupUseCase,
     private val groupId: String,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(GroupSettingsUiState())
@@ -44,7 +46,15 @@ class GroupSettingsViewModel(
     }
 
     fun onInviteUserClick() {
-        // TODO
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true) }
+            try {
+                inviteUserToGroupUseCase(groupId, _uiState.value.inviteUserEmail)
+                _uiState.update { it.copy(isSuccess = true, isLoading = false) }
+            } catch (e: Exception) {
+                _uiState.update { it.copy(error = e.message, isLoading = false) }
+            }
+        }
     }
 
     private fun getGroupById(groupId: String) {

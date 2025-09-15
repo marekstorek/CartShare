@@ -65,6 +65,24 @@ class FakeGroupRepositoryImpl : GroupRepository {
         }
     }
 
+    override suspend fun inviteUser(
+        groupId: String,
+        userEmail: String,
+    ) {
+        val index = MockData.mockGroups.value.indexOfFirst { it.id == groupId }
+        if (index == -1) {
+            throw Exception("Group not found")
+        } else {
+            val updatedGroups = MockData.mockGroups.value.toMutableList()
+            val newUser = MockData.users.find { it.email == userEmail } ?: throw Exception("User not found")
+            val updatedGroup =
+                updatedGroups[index].copy(
+                    members = updatedGroups[index].members + newUser,
+                )
+            MockData.updateMockGroup(updatedGroup)
+        }
+    }
+
     override fun getGroupById(groupId: String): Flow<Group?> {
         return MockData.mockGroups.mapLatest { it.find { it.id == groupId } }
     }

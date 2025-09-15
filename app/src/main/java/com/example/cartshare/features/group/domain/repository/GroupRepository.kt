@@ -23,6 +23,11 @@ interface GroupRepository {
         userId: String,
     )
 
+    suspend fun inviteUser(
+        groupId: String,
+        userEmail: String,
+    )
+
     fun getGroupById(groupId: String): Flow<Group?>
 
     suspend fun getAllGroups(): List<Group>

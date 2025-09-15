@@ -67,6 +67,15 @@ class GroupRepositoryImpl(
         firebaseService.removeUser(groupId, userId)
     }
 
+    override suspend fun inviteUser(
+        groupId: String,
+        userEmail: String,
+    ) {
+        val userDto = firebaseService.getUserByEmail(userEmail) ?: throw Exception("User not found")
+        firebaseService.addUser(groupId, userDto.id)
+        // TODO instead of direct adding, candidate will be sent a message to confirm invitation
+    }
+
     override fun getGroupById(groupId: String): Flow<Group?> {
         return firebaseService.getGroupById(groupId).mapLatest { dto ->
             if (dto == null) null else resolveGroup(dto)

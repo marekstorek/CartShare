@@ -65,6 +65,13 @@ class FirebaseService(
         return snapshot.toObject(UserDto::class.java)
     }
 
+    suspend fun getUserByEmail(email: String): UserDto? {
+        val snapshot = users.whereEqualTo("email", email).get().await()
+        val users = snapshot.toObjects(UserDto::class.java)
+        if (users.size > 1) throw Exception("Multiple users with the same email")
+        return users.firstOrNull()
+    }
+
     suspend fun getAllUsers(): List<UserDto> {
         val snapshot = users.get().await()
         return snapshot.mapNotNull {
