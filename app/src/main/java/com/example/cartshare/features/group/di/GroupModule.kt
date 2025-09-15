@@ -48,7 +48,7 @@ val groupModule =
         viewModel {
             CreateNewGroupViewModel(get(), get())
         }
-        viewModel {
-            GroupSettingsViewModel()
+        viewModel { (groupId: String) ->
+            GroupSettingsViewModel(get(), groupId = groupId)
         }
     }

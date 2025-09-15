@@ -40,8 +40,9 @@ fun Navigation() {
         composable(Screen.CreateGroup.route) {
             CreateNewGroupScreen(navController)
         }
-        composable(Screen.GroupSettings.route) {
-            GroupSettingsScreen(navController)
+        composable(Screen.GroupSettings.route) { backStackEntry ->
+            val groupId = backStackEntry.arguments?.getString("groupId") ?: ""
+            GroupSettingsScreen(navController, groupId = groupId)
         }
     }
 }
