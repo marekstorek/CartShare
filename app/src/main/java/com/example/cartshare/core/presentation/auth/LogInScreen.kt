@@ -16,10 +16,10 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.example.cartshare.core.presentation.Screen
 import com.example.cartshare.core.presentation.components.BackTopBar
-import com.example.cartshare.core.presentation.components.EmailInput
 import com.example.cartshare.core.presentation.components.KeepSignedIn
-import com.example.cartshare.core.presentation.components.PasswordInput
 import com.example.cartshare.core.presentation.components.PrimaryButton
+import com.example.cartshare.core.presentation.components.input.EmailInput
+import com.example.cartshare.core.presentation.components.input.PasswordInput
 import org.koin.androidx.compose.koinViewModel
 
 @Composable

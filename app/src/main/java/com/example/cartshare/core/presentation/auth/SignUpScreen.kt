@@ -14,16 +14,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.example.cartshare.core.presentation.Screen
-import com.example.cartshare.core.presentation.components.AuthInput
-import com.example.cartshare.core.presentation.components.EmailInput
-import com.example.cartshare.core.presentation.components.PasswordInput
 import com.example.cartshare.core.presentation.components.PrimaryButton
+import com.example.cartshare.core.presentation.components.input.AuthInput
+import com.example.cartshare.core.presentation.components.input.EmailInput
+import com.example.cartshare.core.presentation.components.input.PasswordInput
 import org.koin.androidx.compose.koinViewModel
 
 @Composable

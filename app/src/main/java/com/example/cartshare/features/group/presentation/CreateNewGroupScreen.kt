@@ -18,7 +18,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.example.cartshare.core.presentation.components.BackTopBar
 import com.example.cartshare.core.presentation.components.PrimaryButton
-import com.example.cartshare.core.presentation.components.TextInput
+import com.example.cartshare.core.presentation.components.input.TextInput
 import org.koin.androidx.compose.koinViewModel
 
 @Composable

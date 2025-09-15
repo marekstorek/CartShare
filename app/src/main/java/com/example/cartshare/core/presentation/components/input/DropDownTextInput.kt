@@ -1,4 +1,4 @@
-package com.example.cartshare.core.presentation.components
+package com.example.cartshare.core.presentation.components.input
 
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.width

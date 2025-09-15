@@ -1,4 +1,4 @@
-package com.example.cartshare.core.presentation.components
+package com.example.cartshare.core.presentation.components.input
 
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
