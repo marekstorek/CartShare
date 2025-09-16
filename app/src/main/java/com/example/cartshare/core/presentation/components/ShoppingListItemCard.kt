@@ -32,17 +32,18 @@ import java.time.format.DateTimeFormatter
 @Composable
 fun ShoppingListItemCard(
     item: ShoppingListItem,
+    isGrayedOut: Boolean = false,
     onClick: (() -> Unit)? = null,
 ) {
     val modifier = // Make sure that item doesn't consume onClick event when it is not supposed to
         if (onClick != null) {
             Modifier
-                .alpha(if (item.isPurchased) 0.5f else 1f)
+                .alpha(if (isGrayedOut) 0.5f else 1f)
                 .clickable(onClick = { onClick?.invoke() })
                 .padding(vertical = 8.dp)
         } else {
             Modifier
-                .alpha(if (item.isPurchased) 0.5f else 1f)
+                .alpha(if (isGrayedOut) 0.5f else 1f)
                 .padding(vertical = 8.dp)
         }
 
@@ -73,7 +74,7 @@ fun ShoppingListItemCard(
                 maxLines = 1,
                 lineHeight = 10.sp,
                 overflow = TextOverflow.Ellipsis,
-                textDecoration = if (item.isPurchased) TextDecoration.LineThrough else TextDecoration.None,
+                textDecoration = if (isGrayedOut) TextDecoration.LineThrough else TextDecoration.None,
             )
             Text(
                 "${item.addedByUser.firstName} ${item.addedByUser.lastName} $formattedTime",

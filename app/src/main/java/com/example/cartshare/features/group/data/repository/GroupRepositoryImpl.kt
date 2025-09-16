@@ -18,6 +18,7 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.mapLatest
+import java.time.Instant
 
 class GroupRepositoryImpl(
     private val firebaseService: FirebaseService,
@@ -116,6 +117,15 @@ class GroupRepositoryImpl(
         shoppingListItemId: String,
     ) {
         firebaseService.removeShoppingListItem(groupId, shoppingListItemId)
+    }
+
+    override suspend fun purchaseShoppingListItems(
+        groupId: String,
+        purchasedShoppingListItemsIds: List<String>,
+    ) {
+        val currentUserId = firebaseService.getCurrentUserId() ?: throw IllegalStateException("User not authenticated")
+
+        firebaseService.purchaseShoppingListItems(groupId, purchasedShoppingListItemsIds, currentUserId, Instant.now())
     }
 
     private fun generateInviteCode(): String {

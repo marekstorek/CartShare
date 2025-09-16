@@ -1,6 +1,8 @@
 package com.example.cartshare.core.data.firebase
 
+import android.util.Log
 import com.example.cartshare.core.data.model.UserDto
+import com.example.cartshare.features.group.data.mapper.toTimestamp
 import com.example.cartshare.features.group.data.model.GroupDto
 import com.example.cartshare.features.group.data.model.ShoppingListItemDto
 import com.example.cartshare.features.product.data.model.CategoryDto
@@ -15,6 +17,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.tasks.await
+import java.time.Instant
 
 class FirebaseService(
     private val firestore: FirebaseFirestore,
@@ -163,6 +166,32 @@ class FirebaseService(
         shoppingListItemId: String,
     ) {
         shoppingListCollection(groupId).document(shoppingListItemId).delete().await()
+    }
+
+    suspend fun purchaseShoppingListItems(
+        groupId: String,
+        shoppingListItemIds: List<String>,
+        purchasedByUserId: String,
+        purchasedAt: Instant,
+    ) {
+        firestore.runBatch { batch ->
+            shoppingListItemIds.forEach { itemId ->
+                batch.update(
+                    shoppingListCollection(groupId).document(itemId),
+                    mapOf(
+                        "purchasedByUserId" to purchasedByUserId,
+                        "purchasedAtTimestamp" to purchasedAt.toTimestamp(),
+                        "isPurchased" to true,
+                    ),
+                )
+            }
+        }.addOnCompleteListener {
+            if (it.isSuccessful) {
+                Log.d("Firestore", "Batch update successful")
+            } else {
+                Log.e("Firestore", "Batch update failed", it.exception)
+            }
+        }.await()
     }
 
     suspend fun addUser(

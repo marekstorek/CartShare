@@ -38,7 +38,7 @@ fun GroupCard(
             }
         Column(Modifier.padding(8.dp)) {
             previewItems.forEach {
-                ShoppingListItemCard(it)
+                ShoppingListItemCard(it, isGrayedOut = it.isPurchased)
             }
         }
         HorizontalDivider(thickness = 1.dp)

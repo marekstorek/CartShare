@@ -11,6 +11,7 @@ import com.example.cartshare.features.group.domain.usecase.GetGroupByIdUseCase
 import com.example.cartshare.features.group.domain.usecase.GetGroupShoppingListUseCase
 import com.example.cartshare.features.group.domain.usecase.GetGroupsForCurrentUserUseCase
 import com.example.cartshare.features.group.domain.usecase.InviteUserToGroupUseCase
+import com.example.cartshare.features.group.domain.usecase.PurchaseShoppingListItemsUseCase
 import com.example.cartshare.features.group.domain.usecase.RemoveShoppingListItemUseCase
 import com.example.cartshare.features.group.domain.usecase.RemoveUserFromGroupUseCase
 import com.example.cartshare.features.group.presentation.AddShoppingListItemViewModel
@@ -36,6 +37,7 @@ val groupModule =
         factory { GetGroupsForCurrentUserUseCase(get()) }
         factory { GetGroupShoppingListUseCase(get()) }
         factory { InviteUserToGroupUseCase(get()) }
+        factory { PurchaseShoppingListItemsUseCase(get()) }
         factory { RemoveShoppingListItemUseCase(get()) }
         factory { RemoveUserFromGroupUseCase(get()) }
         viewModel {
@@ -45,7 +47,7 @@ val groupModule =
             AddShoppingListItemViewModel(get(), get(), get())
         }
         viewModel { (groupId: String) ->
-            GroupDetailViewModel(get(), get(), groupId = groupId)
+            GroupDetailViewModel(get(), get(), get(), groupId = groupId)
         }
         viewModel {
             CreateNewGroupViewModel(get(), get())

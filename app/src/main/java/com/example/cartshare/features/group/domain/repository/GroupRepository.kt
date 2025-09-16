@@ -45,4 +45,9 @@ interface GroupRepository {
         groupId: String,
         shoppingListItemId: String,
     )
+
+    suspend fun purchaseShoppingListItems(
+        groupId: String,
+        purchasedShoppingListItemsIds: List<String>,
+    )
 }

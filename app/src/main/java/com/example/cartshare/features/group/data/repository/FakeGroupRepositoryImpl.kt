@@ -133,4 +133,27 @@ class FakeGroupRepositoryImpl : GroupRepository {
             MockData.updateMockGroup(updatedGroup)
         }
     }
+
+    override suspend fun purchaseShoppingListItems(
+        groupId: String,
+        purchasedShoppingListItemsIds: List<String>,
+    ) {
+        val index = MockData.mockGroups.value.indexOfFirst { it.id == groupId }
+        if (index == -1) {
+            throw Exception("Group not found")
+        } else {
+            val updatedGroups = MockData.mockGroups.value.toMutableList()
+            val originalListItems = updatedGroups[index].listItems.toMutableList()
+            val updatedListItems =
+                originalListItems.map {
+                    if (purchasedShoppingListItemsIds.contains(it.id)) {
+                        it.copy(isPurchased = true)
+                    } else {
+                        it
+                    }
+                }
+            val updatedGroup = updatedGroups[index].copy(listItems = updatedListItems)
+            MockData.updateMockGroup(updatedGroup)
+        }
+    }
 }
