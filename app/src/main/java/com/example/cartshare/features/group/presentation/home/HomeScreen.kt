@@ -28,7 +28,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
-import com.example.cartshare.core.Result
+import com.example.cartshare.core.Resource
 import com.example.cartshare.core.presentation.Screen
 import com.example.cartshare.core.presentation.components.GroupCard
 import com.example.cartshare.core.presentation.components.HomeTopBar
@@ -69,24 +69,24 @@ fun HomeScreen(
                 }
             },
         ) {
-            when (val groupsResult = uiState.groupsResult) {
-                is Result.Loading -> {
+            when (val groupsResource = uiState.groupsResource) {
+                is Resource.Loading -> {
                     Box(Modifier.fillMaxSize().padding(it), contentAlignment = Alignment.Center) {
                         CircularProgressIndicator()
                     }
                 }
-                is Result.Error -> {
+                is Resource.Error -> {
                     Box(Modifier.fillMaxSize().padding(it), contentAlignment = Alignment.Center) {
-                        Text("Error: ${groupsResult.message ?: "Unknown Error"}")
+                        Text("Error: ${groupsResource.message ?: "Unknown Error"}")
                     }
                 }
-                is Result.Success -> {
+                is Resource.Success -> {
                     LazyColumn(
                         modifier = Modifier.padding(it),
                         contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = 80.dp),
                         verticalArrangement = Arrangement.spacedBy(14.dp),
                     ) {
-                        items(groupsResult.data) { group ->
+                        items(groupsResource.data) { group ->
                             GroupCard(
                                 group = group,
                                 onClick = {
