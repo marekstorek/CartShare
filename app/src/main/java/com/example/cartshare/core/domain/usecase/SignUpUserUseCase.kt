@@ -20,7 +20,7 @@ class SignUpUserUseCase(private val userRepository: UserRepository) {
                     lastName = lastName,
                     email = email,
                     password = password,
-                )
+                ),
             )
         } catch (e: Exception) {
             Resource.Error(e.message ?: "An unknown error occurred")

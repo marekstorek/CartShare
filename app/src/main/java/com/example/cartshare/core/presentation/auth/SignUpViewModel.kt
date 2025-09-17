@@ -45,7 +45,7 @@ class SignUpViewModel(private val signUpUserUseCase: SignUpUserUseCase) : ViewMo
     fun onSignUpClick() {
         viewModelScope.launch {
             _uiState.update { it.copy(signUpResource = Resource.Loading) }
-            val resource =signUpUserUseCase(uiState.value.firstName, uiState.value.lastName, uiState.value.email, uiState.value.password)
+            val resource = signUpUserUseCase(uiState.value.firstName, uiState.value.lastName, uiState.value.email, uiState.value.password)
             _uiState.update { it.copy(signUpResource = resource) }
         }
     }
