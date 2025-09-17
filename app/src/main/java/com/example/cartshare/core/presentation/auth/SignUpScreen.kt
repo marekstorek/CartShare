@@ -16,6 +16,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavOptions
 import com.example.cartshare.core.Resource
 import com.example.cartshare.core.presentation.Screen
 import com.example.cartshare.core.presentation.components.BackTopBar
@@ -88,7 +90,9 @@ fun SignUpScreen(
         }
         if (uiState.signUpResource is Resource.Success) {
             LaunchedEffect(Unit) {
-                navController.navigate(Screen.Home.route)
+                navController.navigate(Screen.Home.route) {
+                    popUpTo(navController.graph.findStartDestination().id) {inclusive = true}
+                }
             }
         }
     }
