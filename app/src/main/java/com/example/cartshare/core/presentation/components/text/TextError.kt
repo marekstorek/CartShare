@@ -8,10 +8,9 @@ import com.example.cartshare.core.Resource
 @Composable
 fun TextError(resource: Resource<Any>?) {
     val text =
-        if (resource is Resource.Error)
-            {
-                resource.message ?: "Unknown error"
-            } else {
+        if (resource is Resource.Error) {
+            resource.message ?: "Unknown error"
+        } else {
             ""
         }
     Text(
