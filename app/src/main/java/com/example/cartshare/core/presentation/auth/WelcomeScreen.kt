@@ -52,7 +52,7 @@ fun WelcomeScreen(navController: NavHostController) {
             )
             Spacer(Modifier.height(20.dp))
             Image(
-                painter = painterResource(R.drawable.shopping_cart_seeklogo_2),
+                painter = painterResource(R.drawable.shopping_cart_logo),
                 contentDescription = null,
             )
             Spacer(Modifier.height(40.dp))
