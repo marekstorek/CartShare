@@ -17,6 +17,7 @@ fun PasswordInput(
     modifier: Modifier = Modifier,
     value: String,
     onValueChange: (String) -> Unit,
+    isError: Boolean = false,
 ) {
     val focusManager = LocalFocusManager.current
     AuthInput(
@@ -34,5 +35,6 @@ fun PasswordInput(
             modifier.semantics {
                 contentType = ContentType.Password
             },
+        isError = isError,
     )
 }

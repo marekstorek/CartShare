@@ -14,6 +14,7 @@ fun EmailInput(
     modifier: Modifier = Modifier,
     value: String,
     onValueChange: (String) -> Unit,
+    isError: Boolean = false,
 ) {
     AuthInput(
         hint = "E-mail",
@@ -25,8 +26,9 @@ fun EmailInput(
                 keyboardType = KeyboardType.Email,
             ),
         modifier =
-            Modifier.semantics {
+            modifier.semantics {
                 contentType = ContentType.EmailAddress + ContentType.NewUsername
             },
+        isError = isError,
     )
 }

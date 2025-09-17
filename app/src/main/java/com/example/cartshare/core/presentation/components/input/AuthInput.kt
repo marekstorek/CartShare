@@ -17,6 +17,7 @@ fun AuthInput(
     keyboardOptions: KeyboardOptions = KeyboardOptions(),
     keyboardActions: KeyboardActions = KeyboardActions(),
     visualTransformation: VisualTransformation = VisualTransformation.None,
+    isError: Boolean = false,
 ) {
     TextInput(
         modifier = modifier.width(300.dp),
@@ -27,5 +28,6 @@ fun AuthInput(
         keyboardActions = keyboardActions,
         maxLines = 1,
         visualTransformation = visualTransformation,
+        isError = isError,
     )
 }

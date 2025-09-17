@@ -19,6 +19,7 @@ fun TextInput(
     keyboardOptions: KeyboardOptions = KeyboardOptions(),
     keyboardActions: KeyboardActions = KeyboardActions(),
     visualTransformation: VisualTransformation = VisualTransformation.None,
+    isError: Boolean = false,
 ) {
     OutlinedTextField(
         modifier = modifier,
@@ -32,5 +33,6 @@ fun TextInput(
         keyboardOptions = keyboardOptions,
         keyboardActions = keyboardActions,
         visualTransformation = visualTransformation,
+        isError = isError,
     )
 }
