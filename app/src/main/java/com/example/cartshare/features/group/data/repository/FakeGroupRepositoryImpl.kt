@@ -1,13 +1,16 @@
 package com.example.cartshare.features.group.data.repository
 
+import com.example.cartshare.core.data.FakeRepoDelays
 import com.example.cartshare.core.data.MockData
 import com.example.cartshare.core.domain.model.User
 import com.example.cartshare.features.group.domain.model.Group
 import com.example.cartshare.features.group.domain.model.ShoppingListItem
 import com.example.cartshare.features.group.domain.repository.GroupRepository
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
+import kotlinx.coroutines.flow.onStart
 import java.util.UUID
 
 class FakeGroupRepositoryImpl : GroupRepository {
@@ -16,6 +19,7 @@ class FakeGroupRepositoryImpl : GroupRepository {
         ownerId: String,
     ): Group {
         val owner = MockData.currentUser ?: throw Exception("User not signed in")
+        delay(FakeRepoDelays.SHORT_DELAY)
         val group =
             Group(
                 UUID.randomUUID().toString(),
@@ -30,6 +34,7 @@ class FakeGroupRepositoryImpl : GroupRepository {
     }
 
     override suspend fun deleteGroup(groupId: String) {
+        delay(FakeRepoDelays.SHORT_DELAY)
         MockData.deleteMockGroup(groupId)
     }
 
@@ -38,6 +43,7 @@ class FakeGroupRepositoryImpl : GroupRepository {
         user: User,
     ) {
         val index = MockData.mockGroups.value.indexOfFirst { it.id == groupId }
+        delay(FakeRepoDelays.SHORT_DELAY)
         if (index == -1) {
             throw Exception("Group not found")
         } else {
@@ -52,6 +58,7 @@ class FakeGroupRepositoryImpl : GroupRepository {
         userId: String,
     ) {
         val index = MockData.mockGroups.value.indexOfFirst { it.id == groupId }
+        delay(FakeRepoDelays.SHORT_DELAY)
         if (index == -1) {
             throw Exception("Group not found")
         } else {
@@ -70,6 +77,7 @@ class FakeGroupRepositoryImpl : GroupRepository {
         userEmail: String,
     ) {
         val index = MockData.mockGroups.value.indexOfFirst { it.id == groupId }
+        delay(FakeRepoDelays.MEDIUM_DELAY)
         if (index == -1) {
             throw Exception("Group not found")
         } else {
@@ -84,31 +92,44 @@ class FakeGroupRepositoryImpl : GroupRepository {
     }
 
     override fun getGroupById(groupId: String): Flow<Group?> {
-        return MockData.mockGroups.mapLatest { it.find { it.id == groupId } }
+        return MockData.mockGroups
+            .mapLatest {
+                delay(FakeRepoDelays.FLOW_DELAY)
+                it.find { it.id == groupId }
+            }
+            .onStart { delay(FakeRepoDelays.SHORT_DELAY) }
     }
 
     override suspend fun getAllGroups(): List<Group> {
+        delay(FakeRepoDelays.MEDIUM_DELAY)
         return MockData.mockGroups.value
     }
 
     override fun getGroupsForCurrentUser(): Flow<List<Group>> {
-        return MockData.mockGroups.map { groups ->
-            groups.filter { group ->
-                group.members.any { it.id == MockData.currentUser?.id }
+        return MockData.mockGroups
+            .map { groups ->
+                delay(FakeRepoDelays.FLOW_DELAY)
+                groups.filter { group ->
+                    group.members.any { it.id == MockData.currentUser?.id }
+                }
             }
-        }
+            .onStart { delay(FakeRepoDelays.MEDIUM_DELAY) }
     }
 
     override fun getGroupShoppingListItems(groupId: String): Flow<List<ShoppingListItem>> {
-        return MockData.mockGroups.map { groups ->
-            groups.find { it.id == groupId }?.listItems ?: emptyList()
-        }
+        return MockData.mockGroups
+            .map { groups ->
+                delay(FakeRepoDelays.FLOW_DELAY)
+                groups.find { it.id == groupId }?.listItems ?: emptyList()
+            }
+            .onStart { FakeRepoDelays.SHORT_DELAY }
     }
 
     override suspend fun addShoppingListItem(
         groupId: String,
         shoppingListItem: ShoppingListItem,
     ) {
+        delay(FakeRepoDelays.SHORT_DELAY)
         val index = MockData.mockGroups.value.indexOfFirst { it.id == groupId }
         if (index == -1) {
             throw Exception("Group not found")
@@ -123,6 +144,7 @@ class FakeGroupRepositoryImpl : GroupRepository {
         groupId: String,
         shoppingListItemId: String,
     ) {
+        delay(FakeRepoDelays.SHORT_DELAY)
         val index = MockData.mockGroups.value.indexOfFirst { it.id == groupId }
         if (index == -1) {
             throw Exception("Group not found")
@@ -139,6 +161,7 @@ class FakeGroupRepositoryImpl : GroupRepository {
         purchasedShoppingListItemsIds: List<String>,
     ) {
         val index = MockData.mockGroups.value.indexOfFirst { it.id == groupId }
+        delay(FakeRepoDelays.LONG_DELAY)
         if (index == -1) {
             throw Exception("Group not found")
         } else {

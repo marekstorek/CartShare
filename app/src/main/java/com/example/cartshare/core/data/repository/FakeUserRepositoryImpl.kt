@@ -1,8 +1,10 @@
 package com.example.cartshare.core.data.repository
 
+import com.example.cartshare.core.data.FakeRepoDelays
 import com.example.cartshare.core.data.MockData
 import com.example.cartshare.core.domain.model.User
 import com.example.cartshare.core.domain.repository.UserRepository
+import kotlinx.coroutines.delay
 import java.util.UUID
 
 class FakeUserRepositoryImpl() : UserRepository {
@@ -31,6 +33,7 @@ class FakeUserRepositoryImpl() : UserRepository {
         password: String,
     ) {
         val user = MockData.users.find { it.email == email }
+        delay(FakeRepoDelays.SHORT_DELAY)
         if (user == null) throw Exception("User not found")
         MockData.currentUser = user
     }
@@ -40,18 +43,22 @@ class FakeUserRepositoryImpl() : UserRepository {
     }
 
     override suspend fun getUserById(userId: String): User? {
+        delay(FakeRepoDelays.SHORT_DELAY)
         return MockData.users.find { it.id == userId }
     }
 
     override suspend fun getAllUsers(): List<User> {
+        delay(FakeRepoDelays.MEDIUM_DELAY)
         return MockData.users
     }
 
     override suspend fun updateUser(user: User) {
         val index = MockData.users.indexOfFirst { it.id == user.id }
+        delay(FakeRepoDelays.SHORT_DELAY)
         if (index == -1) {
             throw Exception("User not found")
         } else {
+            delay(FakeRepoDelays.SHORT_DELAY)
             val updatedList = MockData.users.toMutableList()
             updatedList[index] = user
             MockData.users = updatedList
@@ -63,10 +70,12 @@ class FakeUserRepositoryImpl() : UserRepository {
     }
 
     override suspend fun getCurrentUserId(): String? {
+        delay(FakeRepoDelays.SHORT_DELAY)
         return MockData.currentUser?.id
     }
 
     override suspend fun getCurrentUser(): User? {
+        delay(FakeRepoDelays.SHORT_DELAY)
         return MockData.currentUser
     }
 }
