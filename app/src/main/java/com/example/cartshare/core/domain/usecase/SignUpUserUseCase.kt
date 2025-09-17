@@ -1,5 +1,6 @@
 package com.example.cartshare.core.domain.usecase
 
+import com.example.cartshare.core.Resource
 import com.example.cartshare.core.domain.repository.UserRepository
 
 class SignUpUserUseCase(private val userRepository: UserRepository) {
@@ -8,16 +9,21 @@ class SignUpUserUseCase(private val userRepository: UserRepository) {
         lastName: String,
         email: String,
         password: String,
-    ) {
-        if (firstName.isBlank()) throw IllegalArgumentException("Name cannot be blank")
-        if (lastName.isBlank()) throw IllegalArgumentException("Name cannot be blank")
-        if (email.isBlank()) throw IllegalArgumentException("Email cannot be blank")
-
-        userRepository.signUpUser(
-            firstName = firstName,
-            lastName = lastName,
-            email = email,
-            password = password,
-        )
+    ): Resource<Unit> {
+        if (firstName.isBlank()) return Resource.Error("Name cannot be blank")
+        if (lastName.isBlank()) return Resource.Error("Name cannot be blank")
+        if (email.isBlank()) return Resource.Error("Email cannot be blank")
+        return try {
+            Resource.Success(
+                userRepository.signUpUser(
+                    firstName = firstName,
+                    lastName = lastName,
+                    email = email,
+                    password = password,
+                )
+            )
+        } catch (e: Exception) {
+            Resource.Error(e.message ?: "An unknown error occurred")
+        }
     }
 }

@@ -16,12 +16,13 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 fun PasswordInput(
     modifier: Modifier = Modifier,
     value: String,
+    hint: String = "Password",
     onValueChange: (String) -> Unit,
     isError: Boolean = false,
 ) {
     val focusManager = LocalFocusManager.current
     AuthInput(
-        hint = "Password",
+        hint = hint,
         onValueChange = onValueChange,
         value = value,
         keyboardOptions =

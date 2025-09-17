@@ -2,6 +2,7 @@ package com.example.cartshare.core.presentation.auth
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.cartshare.core.Resource
 import com.example.cartshare.core.domain.usecase.SignUpUserUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -14,9 +15,7 @@ data class SignUpUiState(
     val email: String = "",
     val password: String = "",
     val passwordConfirm: String = "",
-    val isLoading: Boolean = false,
-    val error: String? = null,
-    val isSuccess: Boolean = false,
+    val signUpResource: Resource<Unit>? = null,
 )
 
 class SignUpViewModel(private val signUpUserUseCase: SignUpUserUseCase) : ViewModel() {
@@ -45,13 +44,9 @@ class SignUpViewModel(private val signUpUserUseCase: SignUpUserUseCase) : ViewMo
 
     fun onSignUpClick() {
         viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true, error = null, isSuccess = false) }
-            try {
-                signUpUserUseCase(uiState.value.firstName, uiState.value.lastName, uiState.value.email, uiState.value.password)
-                _uiState.update { it.copy(isLoading = false, isSuccess = true) }
-            } catch (e: Exception) {
-                _uiState.update { it.copy(isLoading = false, error = e.message, isSuccess = false) }
-            }
+            _uiState.update { it.copy(signUpResource = Resource.Loading) }
+            val resource =signUpUserUseCase(uiState.value.firstName, uiState.value.lastName, uiState.value.email, uiState.value.password)
+            _uiState.update { it.copy(signUpResource = resource) }
         }
     }
 }
