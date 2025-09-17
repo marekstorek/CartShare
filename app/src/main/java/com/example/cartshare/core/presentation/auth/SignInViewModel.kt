@@ -2,6 +2,7 @@ package com.example.cartshare.core.presentation.auth
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.cartshare.core.Resource
 import com.example.cartshare.core.domain.usecase.SignInUserUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -12,9 +13,7 @@ data class SignInUiState(
     val email: String = "",
     val password: String = "",
     val keepSignedIn: Boolean = false,
-    val isLoading: Boolean = false,
-    val error: String? = null,
-    val isSuccess: Boolean = false,
+    val signInResource: Resource<Unit>? = null,
 )
 
 class SignInViewModel(private val signInUseCase: SignInUserUseCase) : ViewModel() {
@@ -35,13 +34,9 @@ class SignInViewModel(private val signInUseCase: SignInUserUseCase) : ViewModel(
 
     fun onSignInClick() {
         viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true, error = null) }
-            try {
-                signInUseCase(_uiState.value.email, _uiState.value.password)
-                _uiState.update { it.copy(isLoading = false, isSuccess = true) }
-            } catch (e: Exception) {
-                _uiState.update { it.copy(error = e.message) }
-            }
+            _uiState.update { it.copy(signInResource = Resource.Loading) }
+            val resource = signInUseCase(_uiState.value.email, _uiState.value.password)
+            _uiState.update { it.copy(signInResource = resource) }
         }
     }
 }
