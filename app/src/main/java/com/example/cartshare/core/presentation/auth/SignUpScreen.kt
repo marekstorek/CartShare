@@ -39,59 +39,53 @@ fun SignUpScreen(
                 onBackClick = { navController.navigateUp() },
             )
         },
-        modifier = Modifier.imePadding()
+        modifier = Modifier.imePadding(),
     ) { pv ->
-            Column(
-                Modifier.fillMaxSize().padding(pv),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center,
-            ) {
-                // TODO properly address error to problematic TextInput
-                // e.g. empty first name means first name input should be red
-                AuthInput(
-                    hint = "First Name",
-                    onValueChange = { viewModel.onFirstNameChanged(it) },
-                    value = uiState.firstName,
-                    modifier = Modifier.padding(4.dp),
-                )
-                AuthInput(
-                    hint = "Last Name",
-                    onValueChange = { viewModel.onLastNameChanged(it) },
-                    value = uiState.lastName,
-                    modifier = Modifier.padding(4.dp),
-                )
-                EmailInput(
-                    value = uiState.email,
-                    onValueChange = { viewModel.onEmailChanged(it) },
-                    modifier = Modifier.padding(4.dp),
-                )
-                PasswordInput(
-                    value = uiState.password,
-                    onValueChange = { viewModel.onPasswordChanged(it) },
-                    modifier = Modifier.padding(4.dp),
-                )
-                PasswordInput(
-                    value = uiState.passwordConfirm,
-                    onValueChange = { viewModel.onPasswordConfirmChanged(it) },
-                    hint = "Confirm Password",
-                    modifier = Modifier.padding(4.dp),
-                )
-                val errorText =
-                    if (uiState.signUpResource is Resource.Error) {
-                        "Error: ${(uiState.signUpResource as Resource.Error).message ?: "Unknown Error"}"
-                    } else {
-                        ""
-                    }
-                TextError(errorText)
-                Spacer(modifier = Modifier.height(16.dp))
-                PrimaryButton(
-                    text = "Sign Up",
-                    onClick = {
-                        viewModel.onSignUpClick()
-                    },
-                    isLoading = uiState.signUpResource is Resource.Loading,
-                )
-            }
+        Column(
+            Modifier.fillMaxSize().padding(pv),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+        ) {
+            // TODO properly address error to problematic TextInput
+            // e.g. empty first name means first name input should be red
+            AuthInput(
+                hint = "First Name",
+                onValueChange = { viewModel.onFirstNameChanged(it) },
+                value = uiState.firstName,
+                modifier = Modifier.padding(4.dp),
+            )
+            AuthInput(
+                hint = "Last Name",
+                onValueChange = { viewModel.onLastNameChanged(it) },
+                value = uiState.lastName,
+                modifier = Modifier.padding(4.dp),
+            )
+            EmailInput(
+                value = uiState.email,
+                onValueChange = { viewModel.onEmailChanged(it) },
+                modifier = Modifier.padding(4.dp),
+            )
+            PasswordInput(
+                value = uiState.password,
+                onValueChange = { viewModel.onPasswordChanged(it) },
+                modifier = Modifier.padding(4.dp),
+            )
+            PasswordInput(
+                value = uiState.passwordConfirm,
+                onValueChange = { viewModel.onPasswordConfirmChanged(it) },
+                hint = "Confirm Password",
+                modifier = Modifier.padding(4.dp),
+            )
+            TextError(uiState.signUpResource)
+            Spacer(modifier = Modifier.height(16.dp))
+            PrimaryButton(
+                text = "Sign Up",
+                onClick = {
+                    viewModel.onSignUpClick()
+                },
+                isLoading = uiState.signUpResource is Resource.Loading,
+            )
+        }
         if (uiState.signUpResource is Resource.Success) {
             LaunchedEffect(Unit) {
                 navController.navigate(Screen.Home.route)

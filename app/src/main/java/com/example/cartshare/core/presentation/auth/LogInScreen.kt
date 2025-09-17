@@ -58,13 +58,7 @@ fun LogInScreen(
                 onValueChange = { viewModel.onPasswordChanged(it) },
                 isError = uiState.signInResource is Resource.Error,
             )
-            val errorText =
-                if (uiState.signInResource is Resource.Error) {
-                    "Error: ${(uiState.signInResource as Resource.Error).message ?: "Unknown Error"}"
-                } else {
-                    ""
-                }
-            TextError(errorText)
+            TextError(uiState.signInResource)
             KeepSignedIn(checked = uiState.keepSignedIn, onCheckedChange = { viewModel.onKeepSignedInChanged(it) })
             Spacer(Modifier.size(20.dp))
 
