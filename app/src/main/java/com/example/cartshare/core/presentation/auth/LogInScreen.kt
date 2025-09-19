@@ -73,7 +73,7 @@ fun LogInScreen(
             if (uiState.signInResource is Resource.Success) {
                 LaunchedEffect(Unit) {
                     navController.navigate(Screen.Home.route) {
-                        popUpTo(navController.graph.findStartDestination().id) {inclusive = true}
+                        popUpTo(navController.graph.findStartDestination().id) { inclusive = true }
                     }
                 }
             }
