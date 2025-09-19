@@ -3,7 +3,9 @@ package com.example.cartshare.features.group.presentation
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.cartshare.core.Resource
 import com.example.cartshare.core.domain.usecase.GetCurrentUserUseCase
+import com.example.cartshare.features.group.domain.model.Group
 import com.example.cartshare.features.group.domain.usecase.CreateGroupUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -12,9 +14,7 @@ import kotlinx.coroutines.launch
 
 data class CreateNewGroupUiState(
     val groupName: String = "",
-    val isLoading: Boolean = false,
-    val error: String? = null,
-    val isSuccess: Boolean = false,
+    val createGroupResource: Resource<Group>? = null,
 )
 
 class CreateNewGroupViewModel(
@@ -29,16 +29,19 @@ class CreateNewGroupViewModel(
     }
 
     fun createGroup() {
-        _uiState.update { it.copy(isLoading = true, error = null) }
+        _uiState.update { it.copy() }
         viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true, error = null) }
+            _uiState.update { it.copy(createGroupResource = Resource.Loading) }
             try {
                 val owner = currentUserUseCase() ?: throw Exception("User not found")
-                createGroupUseCase(name = _uiState.value.groupName, ownerId = owner.id)
-                _uiState.update { it.copy(isLoading = false, isSuccess = true) }
+                _uiState.update {
+                    it.copy(
+                        createGroupResource = createGroupUseCase(name = _uiState.value.groupName, ownerId = owner.id),
+                    )
+                }
                 Log.d("CreateNewGroupViewModel", "Group created successfully")
             } catch (e: Exception) {
-                _uiState.update { it.copy(isLoading = false, isSuccess = false, error = e.message) }
+                _uiState.update { it.copy(createGroupResource = Resource.Error(e.message ?: "An unexpected error occurred")) }
                 Log.e("CreateNewGroupViewModel", "Error creating group", e)
             }
         }
