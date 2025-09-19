@@ -29,7 +29,7 @@ fun CreateNewGroupScreen(
     viewModel: CreateNewGroupViewModel = koinViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsState()
-
+    val createGroupResource = uiState.createGroupResource
     Scaffold(
         topBar = {
             BackTopBar(
@@ -53,19 +53,19 @@ fun CreateNewGroupScreen(
                 onValueChange = { viewModel.onGroupNameChange(it) },
                 value = uiState.groupName,
             )
-            TextError(uiState.createGroupResource)
+            TextError(createGroupResource)
             PrimaryButton(
                 text = "Create Group",
                 onClick = { viewModel.createGroup() },
                 modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
-                isLoading = uiState.createGroupResource is Resource.Loading,
+                isLoading = createGroupResource is Resource.Loading,
             )
         }
     }
 
-    if (uiState.createGroupResource is Resource.Success) {
+    if (createGroupResource is Resource.Success) {
         LaunchedEffect(Unit) {
-            val groupId = (uiState.createGroupResource as Resource.Success<Group>).data.id
+            val groupId = createGroupResource.data.id
             navController.navigate(Screen.GroupDetail.createRoute(groupId)) {
                 popUpTo(Screen.CreateGroup.route) { inclusive = true }
             }
