@@ -1,5 +1,6 @@
 package com.example.cartshare.core.presentation.components
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -9,7 +10,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import com.example.cartshare.R
 
 @Composable
 fun GoogleButton(
@@ -26,8 +29,8 @@ fun GoogleButton(
                 contentColor = Color.White,
             ),
         icon = {
-            Icon(
-                imageVector = Icons.Filled.Add,
+            Image(
+                painter = painterResource(R.drawable.ic_google_24),
                 contentDescription = "",
             )
         },
