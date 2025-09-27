@@ -1,8 +1,8 @@
 package com.example.cartshare.features.group.presentation
 
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.cartshare.core.Resource
 import com.example.cartshare.features.group.domain.model.Group
 import com.example.cartshare.features.group.domain.model.ShoppingListItem
 import com.example.cartshare.features.group.domain.usecase.GetGroupByIdUseCase
@@ -17,15 +17,28 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 data class GroupDetailUiState(
-    val group: Group? = null,
-    val shoppingListItems: List<ShoppingListItem> = emptyList(),
     val showMenu: Boolean = false,
     val isInShoppingMode: Boolean = false,
     val itemsIdsMarkedAsBought: List<String> = emptyList(),
-    val isLoading: Boolean = false,
-    val error: String? = null,
-    val isSuccess: Boolean = false,
-)
+    val groupResource: Resource<Group> = Resource.Loading,
+    val shoppingListResource: Resource<List<ShoppingListItem>> = Resource.Loading,
+    val purchaseItemsResource: Resource<Unit>? = null,
+) {
+    val title: String
+        get() {
+            return if (isInShoppingMode) {
+                "Shopping Mode"
+            } else if (groupResource is Resource.Success) {
+                groupResource.data.name
+            } else {
+                "Error"
+            }
+        }
+    val isSuccess: Boolean
+        get() {
+            return groupResource is Resource.Success && shoppingListResource is Resource.Success
+        }
+}
 
 class GroupDetailViewModel(
     private val getGroupByIdUseCase: GetGroupByIdUseCase,
@@ -51,16 +64,14 @@ class GroupDetailViewModel(
     }
 
     fun onFinishShoppingClicked() {
-        _uiState.update { it.copy(isInShoppingMode = false) }
+        _uiState.update { it.copy(purchaseItemsResource = Resource.Loading) }
         viewModelScope.launch {
-            try {
-                Log.d("GroupDetailViewModel", "Purchasing items: ${_uiState.value.itemsIdsMarkedAsBought}")
-                purchaseShoppingListItemsUseCase(groupId, _uiState.value.itemsIdsMarkedAsBought)
-            } catch (e: Exception) {
-                Log.e("GroupDetailViewModel", "Failed to purchase items", e)
+            val resource = purchaseShoppingListItemsUseCase(groupId, _uiState.value.itemsIdsMarkedAsBought)
+            _uiState.update { it.copy(purchaseItemsResource = resource) }
+            if (resource is Resource.Success) {
+                _uiState.update { it.copy(isInShoppingMode = false) }
             }
         }
-        // TODO save changes via use case
     }
 
     fun onStartShoppingClicked() {
@@ -70,15 +81,18 @@ class GroupDetailViewModel(
     private fun observeGroup() {
         getGroupByIdUseCase(groupId)
             .catch { e ->
-                _uiState.update { it.copy(error = e.message ?: "Failed to load group", isLoading = false) }
+                _uiState.update { it.copy(groupResource = Resource.Error(e.message ?: "Failed to load group")) }
             }
             .onEach { groupData ->
+                val resource =
+                    if (groupData == null) {
+                        Resource.Error("Group not found")
+                    } else {
+                        Resource.Success(groupData)
+                    }
+
                 _uiState.update {
-                    it.copy(
-                        group = groupData,
-                        isLoading = false,
-                        error = if (groupData == null && !it.isLoading) "Group not found" else null,
-                    )
+                    it.copy(groupResource = resource)
                 }
             }
             .launchIn(viewModelScope)
@@ -87,19 +101,11 @@ class GroupDetailViewModel(
     private fun observeShoppingList() {
         getShoppingListItemsUseCase(groupId)
             .catch { e ->
-                _uiState.update { it.copy(error = e.message ?: "Failed to load shopping list", isLoading = false) }
+                _uiState.update { it.copy(shoppingListResource = Resource.Error(e.message ?: "Failed to load shopping list")) }
             }
             .onEach { shoppingListItems ->
-                _uiState.update {
-                    it.copy(
-                        shoppingListItems = shoppingListItems,
-                        isLoading = false,
-                        // TODO this doesn't make sense. Once either group or its items are loaded,
-                        // isLoading is set to false. Each of these two should have its own loading
-                        // state
-                        error = if (shoppingListItems.isEmpty() && !it.isLoading) "Shopping list is empty" else null,
-                    )
-                }
+                val resource = Resource.Success(shoppingListItems)
+                _uiState.update { it.copy(shoppingListResource = resource) }
             }
             .launchIn(viewModelScope)
     }
