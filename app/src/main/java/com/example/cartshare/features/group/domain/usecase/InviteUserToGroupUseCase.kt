@@ -9,7 +9,7 @@ class InviteUserToGroupUseCase(
     suspend operator fun invoke(
         groupId: String,
         userEmail: String,
-    ) : Resource<Unit> {
+    ): Resource<Unit> {
         if (groupId.isBlank()) {
             return Resource.Error("Group id cannot be blank")
         }

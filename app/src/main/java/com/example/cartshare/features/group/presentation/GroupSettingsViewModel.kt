@@ -1,6 +1,5 @@
 package com.example.cartshare.features.group.presentation
 
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.cartshare.core.Resource
@@ -57,7 +56,7 @@ class GroupSettingsViewModel(
 
     private fun getGroupById(groupId: String) {
         viewModelScope.launch {
-            _uiState.update { it.copy( groupResource = Resource.Loading ) }
+            _uiState.update { it.copy(groupResource = Resource.Loading) }
             try {
                 val group = getGroupByIdUseCase(groupId).first() ?: throw Exception("Group not found")
                 _uiState.update { it.copy(groupResource = Resource.Success(group)) }

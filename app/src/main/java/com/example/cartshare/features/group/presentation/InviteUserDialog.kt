@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -15,7 +14,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -35,7 +33,6 @@ fun InviteUserDialog(
 ) {
     val focusRequester = remember { FocusRequester() }
     if (isVisible) {
-
         AlertDialog(
             onDismissRequest = onDismiss,
             title = { Text("Invite User") },
@@ -49,7 +46,7 @@ fun InviteUserDialog(
                         onValueChange = onValueChange,
                         label = { Text("Email or Username") },
                         singleLine = true,
-                        modifier = Modifier.focusRequester(focusRequester)
+                        modifier = Modifier.focusRequester(focusRequester),
                     )
                 }
             },
@@ -62,7 +59,7 @@ fun InviteUserDialog(
                         CircularProgressIndicator(
                             modifier = Modifier.size(24.dp).padding(end = 5.dp),
                             strokeWidth = 1.5.dp,
-                            color = MaterialTheme.colorScheme.onPrimary
+                            color = MaterialTheme.colorScheme.onPrimary,
                         )
                     }
                     Text("Send Invite")

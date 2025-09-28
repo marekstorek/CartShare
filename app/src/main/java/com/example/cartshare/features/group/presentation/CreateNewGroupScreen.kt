@@ -20,7 +20,6 @@ import com.example.cartshare.core.presentation.components.BackTopBar
 import com.example.cartshare.core.presentation.components.PrimaryButton
 import com.example.cartshare.core.presentation.components.input.TextInput
 import com.example.cartshare.core.presentation.components.text.TextError
-import com.example.cartshare.features.group.domain.model.Group
 import org.koin.androidx.compose.koinViewModel
 
 @Composable
