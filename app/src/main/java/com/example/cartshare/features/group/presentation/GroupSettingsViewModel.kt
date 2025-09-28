@@ -3,6 +3,7 @@ package com.example.cartshare.features.group.presentation
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.cartshare.core.Resource
 import com.example.cartshare.features.group.domain.model.Group
 import com.example.cartshare.features.group.domain.usecase.GetGroupByIdUseCase
 import com.example.cartshare.features.group.domain.usecase.InviteUserToGroupUseCase
@@ -13,12 +14,10 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 data class GroupSettingsUiState(
-    val group: Group? = null,
     val showInviteUserDialog: Boolean = false,
     val inviteUserEmail: String = "",
-    val isLoading: Boolean = false,
-    val error: String? = null,
-    val isSuccess: Boolean = false,
+    val groupResource: Resource<Group> = Resource.Loading,
+    val inviteUserResource: Resource<Unit>? = null,
 )
 
 class GroupSettingsViewModel(
@@ -38,7 +37,7 @@ class GroupSettingsViewModel(
     }
 
     fun onDismissInviteUserDialog() {
-        _uiState.update { it.copy(showInviteUserDialog = false) }
+        _uiState.update { it.copy(showInviteUserDialog = false, inviteUserEmail = "", inviteUserResource = null) }
     }
 
     fun onInviteUserEmailChange(email: String) {
@@ -47,26 +46,23 @@ class GroupSettingsViewModel(
 
     fun onInviteUserClick() {
         viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true) }
-            try {
-                inviteUserToGroupUseCase(groupId, _uiState.value.inviteUserEmail)
-                _uiState.update { it.copy(isSuccess = true, isLoading = false) }
-            } catch (e: Exception) {
-                _uiState.update { it.copy(error = e.message, isLoading = false) }
+            _uiState.update { it.copy(inviteUserResource = Resource.Loading) }
+            val result = inviteUserToGroupUseCase(groupId, _uiState.value.inviteUserEmail)
+            _uiState.update { it.copy(inviteUserResource = result) }
+            if (result is Resource.Success) {
+                _uiState.update { it.copy(showInviteUserDialog = false) }
             }
         }
     }
 
     private fun getGroupById(groupId: String) {
         viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true) }
+            _uiState.update { it.copy( groupResource = Resource.Loading ) }
             try {
                 val group = getGroupByIdUseCase(groupId).first() ?: throw Exception("Group not found")
-                _uiState.update { it.copy(group = group, isLoading = false, isSuccess = true) }
-                Log.d("GroupSettingsViewModel", "Group loaded: ${group.name}")
+                _uiState.update { it.copy(groupResource = Resource.Success(group)) }
             } catch (e: Exception) {
-                _uiState.update { it.copy(error = e.message, isLoading = false) }
-                Log.e("GroupSettingsViewModel", "Error loading group: ${e.message}")
+                _uiState.update { it.copy(groupResource = Resource.Error(e.message ?: "Error loading group")) }
             }
         }
     }

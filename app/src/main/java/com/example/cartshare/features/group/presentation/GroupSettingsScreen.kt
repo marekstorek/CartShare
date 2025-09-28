@@ -4,6 +4,7 @@ import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -16,6 +17,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
@@ -33,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.cartshare.R
+import com.example.cartshare.core.Resource
 import com.example.cartshare.core.domain.model.User
 import com.example.cartshare.core.presentation.components.BackTopBar
 import com.example.cartshare.core.presentation.components.text.TextHeadlineMedium
@@ -49,10 +52,8 @@ fun GroupSettingsScreen(
     viewModel: GroupSettingsViewModel = koinViewModel(parameters = { parametersOf(groupId) }),
 ) {
     val uiState by viewModel.uiState.collectAsState()
-    if (uiState.group == null || uiState.error != null) {
-        Text("Something went wrong.")
-        return
-    }
+    val groupResource = uiState.groupResource
+    val inviteUserResource = uiState.inviteUserResource
 
     Scaffold(
         topBar = {
@@ -62,45 +63,61 @@ fun GroupSettingsScreen(
             )
         },
     ) { pv ->
-        Column(
-            modifier =
-                Modifier
-                    .padding(pv)
-                    .verticalScroll(rememberScrollState())
-                    .fillMaxSize(),
-        ) {
-            TextHeadlineMedium(text = uiState.group!!.name)
-            TextSubtitleMedium(text = "created on // TODO")
-            TextSubtitleMedium(text = "${uiState.group!!.members.size} members")
-            TextTitleLarge(text = "Group Invitation Code")
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                TextHeadlineSmall(text = "#AH45F7")
-                IconButton(onClick = {
-                    // TODO: Implement copy to clipboard functionality
-                }) {
-                    Icon(Icons.Filled.ContentCopy, null)
+        when (groupResource) {
+            is Resource.Error -> {
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Text(groupResource.message ?: "Something went wrong.")
                 }
             }
-            TextTitleLarge(text = "Members")
-            AddMemberRow(onClick = {
-                viewModel.onShowInviteUserDialog()
-            })
-            for (member in uiState.group!!.members.sortedWith(
-                compareByDescending<User> {
-                    it.id == uiState.group!!.owner.id
-                }.thenBy { it.firstName },
-            )) {
-                GroupMemberRow(member, isOwner = member == uiState.group!!.owner, onClick = { memberId ->
-                    // TODO navigate to profile screen
-                })
+            is Resource.Loading -> {
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator()
+                }
             }
-            TextTitleLarge("History")
+            is Resource.Success -> {
+                val group = groupResource.data
+                Column(
+                    modifier =
+                        Modifier
+                            .padding(pv)
+                            .verticalScroll(rememberScrollState())
+                            .fillMaxSize(),
+                ) {
+                    TextHeadlineMedium(text = group.name)
+                    TextSubtitleMedium(text = "created on // TODO")
+                    TextSubtitleMedium(text = "${group.members.size} members")
+                    TextTitleLarge(text = "Group Invitation Code")
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        TextHeadlineSmall(text = "#AH45F7")
+                        IconButton(onClick = {
+                            // TODO: Implement copy to clipboard functionality
+                        }) {
+                            Icon(Icons.Filled.ContentCopy, null)
+                        }
+                    }
+                    TextTitleLarge(text = "Members")
+                    AddMemberRow(onClick = {
+                        viewModel.onShowInviteUserDialog()
+                    })
+                    for (member in group.members.sortedWith(
+                        compareByDescending<User> {
+                            it.id == group.owner.id
+                        }.thenBy { it.firstName },
+                    )) {
+                        GroupMemberRow(member, isOwner = member == group.owner, onClick = { memberId ->
+                            // TODO navigate to profile screen
+                        })
+                    }
+                    TextTitleLarge("History")
+                }
+            }
         }
         InviteUserDialog(
             isVisible = uiState.showInviteUserDialog,
             value = uiState.inviteUserEmail,
+            inviteUserResource = inviteUserResource,
             onValueChange = { viewModel.onInviteUserEmailChange(it) },
             onInviteClick = { viewModel.onInviteUserClick() },
             onDismiss = { viewModel.onDismissInviteUserDialog() },
