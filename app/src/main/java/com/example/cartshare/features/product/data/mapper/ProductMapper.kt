@@ -8,7 +8,7 @@ import com.example.cartshare.features.product.domain.model.MeasurementType
 import com.example.cartshare.features.product.domain.model.Product
 
 fun ProductDto.toProduct(
-    category: Category,
+    category: Category?,
     defaultMeasurementType: MeasurementType?,
 ): Product {
     return Product(
@@ -24,8 +24,9 @@ fun Product.toProductDto(): ProductDto {
     return ProductDto(
         id = id,
         name = name,
+        nameLowercase = name.lowercase(),
         photoUrl = photoUrl,
-        categoryId = category.id,
+        categoryId = category?.id,
         defaultMeasurementTypeId = defaultMeasurementType?.id,
     )
 }

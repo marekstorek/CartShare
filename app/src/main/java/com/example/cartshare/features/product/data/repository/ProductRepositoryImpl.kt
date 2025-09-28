@@ -51,7 +51,12 @@ class ProductRepositoryImpl(
         coroutineScope {
             val dto = firebaseService.getProductById(productId) ?: return@coroutineScope null
 
-            val categoryDeferred = async { categoryRepository.getCategoryById(dto.categoryId) }
+            val categoryDeferred =
+                if (dto.categoryId != null) {
+                    async { categoryRepository.getCategoryById(dto.categoryId) }
+                } else {
+                    null
+                }
             val measurementTypeDeferred =
                 if (dto.defaultMeasurementTypeId != null) {
                     async { measurementTypeRepository.getMeasurementTypeById(dto.defaultMeasurementTypeId) }
@@ -59,7 +64,7 @@ class ProductRepositoryImpl(
                     null
                 }
 
-            val category = categoryDeferred.await() ?: return@coroutineScope null
+            val category = categoryDeferred?.await()
             val measurementType = measurementTypeDeferred?.await()
 
             return@coroutineScope dto.toProduct(category, measurementType)
