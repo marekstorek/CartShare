@@ -69,4 +69,29 @@ class ProductRepositoryImpl(
 
             return@coroutineScope dto.toProduct(category, measurementType)
         }
+
+    override suspend fun searchProducts(query: String): List<Product> =
+        coroutineScope {
+            val dtos = firebaseService.searchProductsByName(query)
+            val categoriesDeferred =
+                dtos.map { it.categoryId }.distinct().mapNotNull { categoryId ->
+                    if (categoryId == null) return@mapNotNull null
+                    async { categoryRepository.getCategoryById(categoryId) }
+                }
+
+            val measurementTypesDeferred =
+                dtos.map { it.defaultMeasurementTypeId }.distinct().mapNotNull { measurementTypeId ->
+                    if (measurementTypeId == null) return@mapNotNull null
+                    async { measurementTypeRepository.getMeasurementTypeById(measurementTypeId) }
+                }
+
+            val measurementTypes = measurementTypesDeferred.mapNotNull { it.await() }
+            val categories = categoriesDeferred.mapNotNull { it.await() }
+
+            dtos.map { dto ->
+                val measurementType = measurementTypes.find { dto.defaultMeasurementTypeId == it.id }
+                val category = categories.find { dto.categoryId == it.id }
+                dto.toProduct(category, measurementType)
+            }
+        }
 }

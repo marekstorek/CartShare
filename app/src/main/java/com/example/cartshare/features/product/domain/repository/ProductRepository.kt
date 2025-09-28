@@ -15,4 +15,6 @@ interface ProductRepository {
     suspend fun getAllProducts(): List<Product>
 
     suspend fun getProductById(productId: String): Product?
+
+    suspend fun searchProducts(query: String): List<Product>
 }

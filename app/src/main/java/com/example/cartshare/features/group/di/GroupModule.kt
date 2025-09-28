@@ -40,11 +40,12 @@ val groupModule =
         factory { PurchaseShoppingListItemsUseCase(get()) }
         factory { RemoveShoppingListItemUseCase(get()) }
         factory { RemoveUserFromGroupUseCase(get()) }
+
         viewModel {
             HomeViewModel(get())
         }
         viewModel {
-            AddShoppingListItemViewModel(get(), get(), get())
+            AddShoppingListItemViewModel(get(), get(), get(), get())
         }
         viewModel { (groupId: String) ->
             GroupDetailViewModel(get(), get(), get(), groupId = groupId)

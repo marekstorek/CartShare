@@ -1,5 +1,6 @@
 package com.example.cartshare.features.product.di
 
+import com.example.cartshare.features.group.domain.usecase.SearchProductsUseCase
 import com.example.cartshare.features.product.data.repository.FakeCategoryRepositoryImpl
 import com.example.cartshare.features.product.data.repository.FakeMeasurementTypeRepositoryImpl
 import com.example.cartshare.features.product.data.repository.FakeProductRepositoryImpl
@@ -35,7 +36,6 @@ val productModule =
         factory { GetAllProductsUseCase(get()) }
         factory { GetCategoryUseCase(get()) }
         factory { GetMeasurementTypeUseCase(get()) }
-        factory {
-            GetProductUseCase(get())
-        }
+        factory { GetProductUseCase(get()) }
+        factory { SearchProductsUseCase(get()) }
     }

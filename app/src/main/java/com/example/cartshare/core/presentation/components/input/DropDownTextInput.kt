@@ -15,8 +15,11 @@ fun DropDownTextInput(
     expanded: Boolean,
     onDismiss: () -> Unit,
     onExpandedChange: (Boolean) -> Unit,
+    onValueChange: (String) -> Unit,
+    readOnly: Boolean,
     modifier: Modifier = Modifier,
     value: String,
+    hint: String,
     menuItems: @Composable ColumnScope.() -> Unit = {},
 ) {
     ExposedDropdownMenuBox(
@@ -25,11 +28,11 @@ fun DropDownTextInput(
         modifier = modifier.width(300.dp),
     ) {
         TextInput(
-            hint = "Select an option",
-            modifier = modifier.menuAnchor(MenuAnchorType.PrimaryNotEditable, true),
-            onValueChange = {},
+            hint = hint,
+            modifier = modifier.menuAnchor(MenuAnchorType.PrimaryEditable, true),
+            onValueChange = onValueChange,
             value = value,
-            readOnly = true,
+            readOnly = readOnly,
         )
         ExposedDropdownMenu(
             expanded = expanded,

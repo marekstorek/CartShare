@@ -126,6 +126,28 @@ class FirebaseService(
         return snapshot.toObject(ProductDto::class.java)
     }
 
+    suspend fun searchProductsByName(
+        query: String,
+        limit: Long = 10,
+    ): List<ProductDto> {
+        val query = query.trim().lowercase()
+        if (query.isEmpty()) return emptyList()
+
+        return try {
+            val querySnapshot =
+                firestore.collection("products")
+                    .orderBy("nameLowercase")
+                    .startAt(query)
+                    .endAt(query + '\uf8ff')
+                    .limit(limit)
+                    .get()
+                    .await()
+            querySnapshot.toObjects(ProductDto::class.java)
+        } catch (e: Exception) {
+            emptyList()
+        }
+    }
+
     suspend fun createGroup(groupDto: GroupDto) {
         groups.document(groupDto.id).set(groupDto).await()
     }

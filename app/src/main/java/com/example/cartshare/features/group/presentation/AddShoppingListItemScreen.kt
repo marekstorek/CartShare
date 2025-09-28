@@ -15,8 +15,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -37,8 +35,6 @@ fun AddShoppingListItemScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
-    var measurementDropdownExpanded by remember { mutableStateOf(false) }
-
     Scaffold(
         topBar = {
             BackTopBar(
@@ -56,12 +52,23 @@ fun AddShoppingListItemScreen(
                     .padding(16.dp)
                     .verticalScroll(rememberScrollState()),
         ) {
-            // TODO make it DropDownTextInput
-            TextInput(
-                value = uiState.itemName,
-                onValueChange = { viewModel.onItemNameChanged(it) },
-                hint = "Item Name",
+            DropDownTextInput(
+                expanded = uiState.isProductDropdownExpanded,
+                onDismiss = viewModel::onProductDropdownDismiss,
+                onExpandedChange = viewModel::onProductDropdownExpandedChanged,
+                onValueChange = viewModel::onItemNameChanged,
+                readOnly = false,
                 modifier = Modifier.fillMaxWidth(),
+                value = uiState.itemName,
+                hint = "Item Name",
+                menuItems = {
+                    uiState.productsDropdown.forEach {
+                        DropdownMenuItem(
+                            text = { Text(it.name) },
+                            onClick = { viewModel.onProductSelected(it) },
+                        )
+                    }
+                },
             )
 
             Row(
@@ -77,19 +84,19 @@ fun AddShoppingListItemScreen(
                 )
 
                 DropDownTextInput(
-                    expanded = measurementDropdownExpanded,
-                    onDismiss = { measurementDropdownExpanded = false },
-                    onExpandedChange = {
-                        measurementDropdownExpanded = !measurementDropdownExpanded
-                    },
+                    expanded = uiState.isMeasurementDropdownExpanded,
+                    onDismiss = viewModel::onMeasurementDropdownDismiss,
+                    onExpandedChange = viewModel::onMeasurementDropdownExpandedChanged,
                     modifier = Modifier.weight(1f),
                     value = uiState.selectedMeasurementType?.name ?: "",
+                    onValueChange = {},
+                    readOnly = true,
+                    hint = "Select an option",
                     menuItems = {
                         uiState.measurementTypes.forEach { measurement ->
                             DropdownMenuItem(
                                 text = { Text(measurement.name) },
                                 onClick = {
-                                    measurementDropdownExpanded = false
                                     viewModel.onMeasurementTypeSelected(measurement)
                                 },
                             )
@@ -98,7 +105,6 @@ fun AddShoppingListItemScreen(
                             text = { Text("None") },
                             onClick = {
                                 viewModel.onMeasurementTypeSelected(null)
-                                measurementDropdownExpanded = false
                             },
                         )
                     },

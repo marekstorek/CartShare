@@ -37,4 +37,9 @@ class FakeProductRepositoryImpl : ProductRepository {
         delay(FakeRepoDelays.SHORT_DELAY)
         return MockData.products.find { it.id == productId }
     }
+
+    override suspend fun searchProducts(query: String): List<Product> {
+        delay(FakeRepoDelays.SHORT_DELAY)
+        return MockData.products.filter { it.name.contains(query, ignoreCase = true) }
+    }
 }

@@ -7,8 +7,11 @@ import com.example.cartshare.core.domain.model.User
 import com.example.cartshare.core.domain.usecase.GetCurrentUserUseCase
 import com.example.cartshare.features.group.domain.model.ShoppingListItem
 import com.example.cartshare.features.group.domain.usecase.AddShoppingListItemUseCase
+import com.example.cartshare.features.group.domain.usecase.SearchProductsUseCase
 import com.example.cartshare.features.product.domain.model.MeasurementType
+import com.example.cartshare.features.product.domain.model.Product
 import com.example.cartshare.features.product.domain.usecase.GetAllMeasurementTypesUseCase
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
@@ -26,12 +29,17 @@ data class AddShoppingListItemUiState(
     val isLoadingMeasurementTypes: Boolean = false,
     val error: String? = null,
     val isItemAddedSuccessfully: Boolean = false,
+    val isMeasurementDropdownExpanded: Boolean = false,
+    val isProductDropdownExpanded: Boolean = false,
+    val productsDropdown: List<Product> = emptyList(),
+    val selectedProduct: Product? = null,
 )
 
 class AddShoppingListItemViewModel(
     private val addShoppingListItemUseCase: AddShoppingListItemUseCase,
     private val getAllMeasurementTypesUseCase: GetAllMeasurementTypesUseCase,
     private val getCurrentUserUseCase: GetCurrentUserUseCase,
+    private val searchProductsUseCase: SearchProductsUseCase,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(AddShoppingListItemUiState())
     val uiState: StateFlow<AddShoppingListItemUiState> = _uiState
@@ -41,7 +49,8 @@ class AddShoppingListItemViewModel(
     }
 
     fun onItemNameChanged(name: String) {
-        _uiState.value = _uiState.value.copy(itemName = name, error = null)
+        _uiState.value = _uiState.value.copy(itemName = name, isProductDropdownExpanded = true, error = null)
+        onProductSearch(name)
     }
 
     fun onQuantityChanged(quantity: String) {
@@ -49,7 +58,7 @@ class AddShoppingListItemViewModel(
     }
 
     fun onMeasurementTypeSelected(measurementType: MeasurementType?) {
-        _uiState.value = _uiState.value.copy(selectedMeasurementType = measurementType, error = null)
+        _uiState.value = _uiState.value.copy(selectedMeasurementType = measurementType, isMeasurementDropdownExpanded = false, error = null)
     }
 
     fun onNoteChanged(note: String) {
@@ -62,6 +71,47 @@ class AddShoppingListItemViewModel(
 
     fun onIsOptionalChanged(isOptional: Boolean) {
         _uiState.value = _uiState.value.copy(isOptional = isOptional, error = null)
+    }
+
+    fun onMeasurementDropdownExpandedChanged(isExpanded: Boolean) {
+        _uiState.value = _uiState.value.copy(isMeasurementDropdownExpanded = isExpanded)
+    }
+
+    fun onMeasurementDropdownDismiss() {
+        _uiState.value = _uiState.value.copy(isMeasurementDropdownExpanded = false)
+    }
+
+    fun onProductDropdownExpandedChanged(isExpanded: Boolean) {
+        if (!isExpanded || (_uiState.value.measurementTypes.isNotEmpty())) {
+            _uiState.value = _uiState.value.copy(isProductDropdownExpanded = isExpanded)
+        }
+    }
+
+    fun onProductDropdownDismiss() {
+        _uiState.value = _uiState.value.copy(isProductDropdownExpanded = false)
+    }
+
+    fun onProductSelected(product: Product) {
+        _uiState.value =
+            _uiState.value.copy(
+                isProductDropdownExpanded = false,
+                selectedProduct = product,
+                itemName = product.name,
+            )
+        if (product.defaultMeasurementType != null) {
+            onMeasurementTypeSelected(product.defaultMeasurementType)
+        }
+    }
+
+    private var searchJob: Job? = null
+
+    private fun onProductSearch(prefix: String) {
+        searchJob?.cancel()
+        searchJob =
+            viewModelScope.launch {
+                val products = searchProductsUseCase(prefix)
+                _uiState.update { it.copy(productsDropdown = products) }
+            }
     }
 
     private fun loadMeasurementTypes() {
