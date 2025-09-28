@@ -16,4 +16,8 @@ class FakeMeasurementTypeRepositoryImpl : MeasurementTypeRepository {
         delay(FakeRepoDelays.SHORT_DELAY)
         return MockData.measurementTypes.find { it.id == measurementTypeId }
     }
+
+    override suspend fun addMeasurementType(measurementType: MeasurementType) {
+        MockData.measurementTypes += measurementType
+    }
 }

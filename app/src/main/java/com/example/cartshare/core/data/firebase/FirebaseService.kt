@@ -39,6 +39,8 @@ class FirebaseService(
 
     fun generateShoppingListId(groupId: String): String = shoppingListCollection(groupId).document().id
 
+    fun generateMeasurementTypeId(): String = measurementTypes.document().id
+
     fun getCurrentUserId(): String? = auth.currentUser?.uid
 
     suspend fun signIn(
@@ -106,8 +108,12 @@ class FirebaseService(
         return snapshot.toObject(MeasurementTypeDto::class.java)
     }
 
+    suspend fun addMeasurementType(measurementTypeDto: MeasurementTypeDto) {
+        measurementTypes.document(measurementTypeDto.id).set(measurementTypeDto).await()
+    }
+
     suspend fun createProduct(productDto: ProductDto) {
-        products.document(productDto.id).set(productDto).await()
+        products.document(generateProductId()).set(productDto).await()
     }
 
     suspend fun getAllProducts(): List<ProductDto> {

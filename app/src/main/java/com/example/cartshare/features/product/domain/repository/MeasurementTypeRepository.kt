@@ -6,4 +6,6 @@ interface MeasurementTypeRepository {
     suspend fun getAllMeasurementTypes(): List<MeasurementType>
 
     suspend fun getMeasurementTypeById(measurementTypeId: String): MeasurementType?
+
+    suspend fun addMeasurementType(measurementType: MeasurementType)
 }
