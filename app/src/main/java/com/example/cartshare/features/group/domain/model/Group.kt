@@ -1,6 +1,6 @@
 package com.example.cartshare.features.group.domain.model
 
-import com.example.cartshare.core.domain.model.User
+import com.example.cartshare.features.auth.domain.model.User
 
 data class Group(
     val id: String,

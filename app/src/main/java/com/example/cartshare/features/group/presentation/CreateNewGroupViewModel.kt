@@ -4,7 +4,7 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.cartshare.core.Resource
-import com.example.cartshare.core.domain.usecase.GetCurrentUserUseCase
+import com.example.cartshare.features.auth.domain.usecase.GetCurrentUserUseCase
 import com.example.cartshare.features.group.domain.model.Group
 import com.example.cartshare.features.group.domain.usecase.CreateGroupUseCase
 import kotlinx.coroutines.flow.MutableStateFlow

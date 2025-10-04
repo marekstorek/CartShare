@@ -1,9 +1,9 @@
-package com.example.cartshare.core.presentation.auth
+package com.example.cartshare.features.auth.presentation.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.cartshare.core.Resource
-import com.example.cartshare.core.domain.usecase.SignUpUserUseCase
+import com.example.cartshare.features.auth.domain.usecase.SignUpUserUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update

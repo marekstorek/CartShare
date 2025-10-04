@@ -4,9 +4,9 @@ import androidx.compose.runtime.Composable
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import com.example.cartshare.core.presentation.auth.LogInScreen
-import com.example.cartshare.core.presentation.auth.SignUpScreen
-import com.example.cartshare.core.presentation.auth.WelcomeScreen
+import com.example.cartshare.features.auth.presentation.screen.LogInScreen
+import com.example.cartshare.features.auth.presentation.screen.SignUpScreen
+import com.example.cartshare.features.auth.presentation.screen.WelcomeScreen
 import com.example.cartshare.features.group.presentation.AddShoppingListItemScreen
 import com.example.cartshare.features.group.presentation.CreateNewGroupScreen
 import com.example.cartshare.features.group.presentation.GroupDetailScreen

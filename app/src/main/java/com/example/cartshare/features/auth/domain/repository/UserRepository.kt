@@ -1,6 +1,6 @@
-package com.example.cartshare.core.domain.repository
+package com.example.cartshare.features.auth.domain.repository
 
-import com.example.cartshare.core.domain.model.User
+import com.example.cartshare.features.auth.domain.model.User
 
 interface UserRepository {
     suspend fun signUpUser(

@@ -36,7 +36,7 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.cartshare.R
 import com.example.cartshare.core.Resource
-import com.example.cartshare.core.domain.model.User
+import com.example.cartshare.features.auth.domain.model.User
 import com.example.cartshare.core.presentation.components.BackTopBar
 import com.example.cartshare.core.presentation.components.text.TextHeadlineMedium
 import com.example.cartshare.core.presentation.components.text.TextHeadlineSmall

@@ -1,6 +1,6 @@
 package com.example.cartshare.features.group.data.mapper
 
-import com.example.cartshare.core.domain.model.User
+import com.example.cartshare.features.auth.domain.model.User
 import com.example.cartshare.features.group.data.model.GroupDto
 import com.example.cartshare.features.group.data.model.ShoppingListItemDto
 import com.example.cartshare.features.group.domain.model.Group

@@ -1,12 +1,12 @@
-package com.example.cartshare.core.presentation.auth
+package com.example.cartshare.features.auth.presentation.screen
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -19,80 +19,66 @@ import androidx.navigation.NavController
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import com.example.cartshare.core.Resource
 import com.example.cartshare.core.presentation.Screen
+import com.example.cartshare.features.auth.presentation.viewmodel.SignInViewModel
 import com.example.cartshare.core.presentation.components.BackTopBar
+import com.example.cartshare.core.presentation.components.KeepSignedIn
 import com.example.cartshare.core.presentation.components.PrimaryButton
-import com.example.cartshare.core.presentation.components.input.AuthInput
 import com.example.cartshare.core.presentation.components.input.EmailInput
 import com.example.cartshare.core.presentation.components.input.PasswordInput
 import com.example.cartshare.core.presentation.components.text.TextError
 import org.koin.androidx.compose.koinViewModel
 
 @Composable
-fun SignUpScreen(
+fun LogInScreen(
     navController: NavController,
-    viewModel: SignUpViewModel = koinViewModel(),
+    viewModel: SignInViewModel = koinViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsState()
     Scaffold(
         topBar = {
-            BackTopBar(
-                title = "Sign Up",
-                onBackClick = { navController.navigateUp() },
-            )
+            BackTopBar(title = "Log In", onBackClick = { navController.navigateUp() })
         },
         modifier = Modifier.imePadding(),
     ) { pv ->
         Column(
-            Modifier.fillMaxSize().padding(pv),
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .padding(pv),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
-            // TODO properly address error to problematic TextInput
-            // e.g. empty first name means first name input should be red
-            AuthInput(
-                hint = "First Name",
-                onValueChange = { viewModel.onFirstNameChanged(it) },
-                value = uiState.firstName,
-                modifier = Modifier.padding(4.dp),
-            )
-            AuthInput(
-                hint = "Last Name",
-                onValueChange = { viewModel.onLastNameChanged(it) },
-                value = uiState.lastName,
-                modifier = Modifier.padding(4.dp),
-            )
             EmailInput(
+                modifier = Modifier.padding(8.dp),
                 value = uiState.email,
                 onValueChange = { viewModel.onEmailChanged(it) },
-                modifier = Modifier.padding(4.dp),
+                isError = uiState.signInResource is Resource.Error,
             )
             PasswordInput(
+                modifier = Modifier.padding(8.dp),
                 value = uiState.password,
                 onValueChange = { viewModel.onPasswordChanged(it) },
-                modifier = Modifier.padding(4.dp),
+                isError = uiState.signInResource is Resource.Error,
             )
-            PasswordInput(
-                value = uiState.passwordConfirm,
-                onValueChange = { viewModel.onPasswordConfirmChanged(it) },
-                hint = "Confirm Password",
-                modifier = Modifier.padding(4.dp),
-            )
-            TextError(uiState.signUpResource)
-            Spacer(modifier = Modifier.height(16.dp))
+            TextError(uiState.signInResource)
+            KeepSignedIn(checked = uiState.keepSignedIn, onCheckedChange = { viewModel.onKeepSignedInChanged(it) })
+            Spacer(Modifier.size(20.dp))
+
             PrimaryButton(
-                text = "Sign Up",
+                text = "Sign In",
                 onClick = {
-                    viewModel.onSignUpClick()
+                    viewModel.onSignInClick()
                 },
-                isLoading = uiState.signUpResource is Resource.Loading,
+                isLoading = uiState.signInResource is Resource.Loading,
             )
-        }
-        if (uiState.signUpResource is Resource.Success) {
-            LaunchedEffect(Unit) {
-                navController.navigate(Screen.Home.route) {
-                    popUpTo(navController.graph.findStartDestination().id) { inclusive = true }
+            if (uiState.signInResource is Resource.Success) {
+                LaunchedEffect(Unit) {
+                    navController.navigate(Screen.Home.route) {
+                        popUpTo(navController.graph.findStartDestination().id) { inclusive = true }
+                    }
                 }
             }
+            // TODO - biometry
         }
     }
 }

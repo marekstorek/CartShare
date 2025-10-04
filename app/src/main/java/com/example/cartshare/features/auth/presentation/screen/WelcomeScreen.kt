@@ -1,4 +1,4 @@
-package com.example.cartshare.core.presentation.auth
+package com.example.cartshare.features.auth.presentation.screen
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement

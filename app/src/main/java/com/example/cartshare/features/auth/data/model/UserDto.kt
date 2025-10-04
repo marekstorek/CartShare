@@ -1,4 +1,4 @@
-package com.example.cartshare.core.data.model
+package com.example.cartshare.features.auth.data.model
 
 import com.google.firebase.firestore.DocumentId
 

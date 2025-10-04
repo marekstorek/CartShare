@@ -1,6 +1,6 @@
 package com.example.cartshare.core.data
 
-import com.example.cartshare.core.domain.model.User
+import com.example.cartshare.features.auth.domain.model.User
 import com.example.cartshare.features.group.domain.model.Group
 import com.example.cartshare.features.group.domain.model.ShoppingListItem
 import com.example.cartshare.features.product.domain.model.Category

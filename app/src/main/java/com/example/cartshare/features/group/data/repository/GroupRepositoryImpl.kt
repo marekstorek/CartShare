@@ -1,8 +1,8 @@
 package com.example.cartshare.features.group.data.repository
 
 import com.example.cartshare.core.data.firebase.FirebaseService
-import com.example.cartshare.core.domain.model.User
-import com.example.cartshare.core.domain.repository.UserRepository
+import com.example.cartshare.features.auth.domain.model.User
+import com.example.cartshare.features.auth.domain.repository.UserRepository
 import com.example.cartshare.features.group.data.mapper.toGroup
 import com.example.cartshare.features.group.data.mapper.toShoppingListItem
 import com.example.cartshare.features.group.data.mapper.toShoppingListItemDto

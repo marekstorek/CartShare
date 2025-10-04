@@ -1,7 +1,7 @@
-package com.example.cartshare.core.data.mapper
+package com.example.cartshare.features.auth.data.mapper
 
-import com.example.cartshare.core.data.model.UserDto
-import com.example.cartshare.core.domain.model.User
+import com.example.cartshare.features.auth.data.model.UserDto
+import com.example.cartshare.features.auth.domain.model.User
 
 fun UserDto.toUser(): User {
     return User(

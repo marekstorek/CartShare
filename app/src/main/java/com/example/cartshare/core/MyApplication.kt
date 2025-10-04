@@ -2,6 +2,7 @@ package com.example.cartshare.core
 
 import android.app.Application
 import com.example.cartshare.core.di.coreModule
+import com.example.cartshare.features.auth.di.authModule
 import com.example.cartshare.features.group.di.groupModule
 import com.example.cartshare.features.product.di.productModule
 import com.google.firebase.FirebaseApp
@@ -16,7 +17,7 @@ class MyApplication : Application() {
         startKoin {
             androidLogger()
             androidContext(this@MyApplication)
-            modules(coreModule, productModule, groupModule)
+            modules(coreModule, authModule, productModule, groupModule)
         }
     }
 }

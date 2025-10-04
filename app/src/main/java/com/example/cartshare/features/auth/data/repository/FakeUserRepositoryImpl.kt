@@ -1,9 +1,9 @@
-package com.example.cartshare.core.data.repository
+package com.example.cartshare.features.auth.data.repository
 
 import com.example.cartshare.core.data.FakeRepoDelays
 import com.example.cartshare.core.data.MockData
-import com.example.cartshare.core.domain.model.User
-import com.example.cartshare.core.domain.repository.UserRepository
+import com.example.cartshare.features.auth.domain.model.User
+import com.example.cartshare.features.auth.domain.repository.UserRepository
 import kotlinx.coroutines.delay
 import java.util.UUID
 

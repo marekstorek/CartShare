@@ -3,8 +3,8 @@ package com.example.cartshare.features.group.presentation
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.cartshare.core.domain.model.User
-import com.example.cartshare.core.domain.usecase.GetCurrentUserUseCase
+import com.example.cartshare.features.auth.domain.model.User
+import com.example.cartshare.features.auth.domain.usecase.GetCurrentUserUseCase
 import com.example.cartshare.features.group.domain.model.ShoppingListItem
 import com.example.cartshare.features.group.domain.usecase.AddShoppingListItemUseCase
 import com.example.cartshare.features.group.domain.usecase.SearchProductsUseCase

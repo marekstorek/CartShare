@@ -1,4 +1,4 @@
-package com.example.cartshare.core.domain.model
+package com.example.cartshare.features.auth.domain.model
 
 data class User(
     val id: String,

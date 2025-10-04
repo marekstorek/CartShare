@@ -1,7 +1,7 @@
 package com.example.cartshare.core.data.firebase
 
 import android.util.Log
-import com.example.cartshare.core.data.model.UserDto
+import com.example.cartshare.features.auth.data.model.UserDto
 import com.example.cartshare.features.group.data.mapper.toTimestamp
 import com.example.cartshare.features.group.data.model.GroupDto
 import com.example.cartshare.features.group.data.model.ShoppingListItemDto

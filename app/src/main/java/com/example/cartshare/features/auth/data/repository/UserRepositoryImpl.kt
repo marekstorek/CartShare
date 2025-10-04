@@ -1,11 +1,11 @@
-package com.example.cartshare.core.data.repository
+package com.example.cartshare.features.auth.data.repository
 
 import com.example.cartshare.core.data.firebase.FirebaseService
-import com.example.cartshare.core.data.mapper.toUser
-import com.example.cartshare.core.data.mapper.toUserDto
-import com.example.cartshare.core.data.model.UserDto
-import com.example.cartshare.core.domain.model.User
-import com.example.cartshare.core.domain.repository.UserRepository
+import com.example.cartshare.features.auth.data.mapper.toUser
+import com.example.cartshare.features.auth.data.mapper.toUserDto
+import com.example.cartshare.features.auth.data.model.UserDto
+import com.example.cartshare.features.auth.domain.model.User
+import com.example.cartshare.features.auth.domain.repository.UserRepository
 
 class UserRepositoryImpl(private val firebaseService: FirebaseService) : UserRepository {
     override suspend fun signUpUser(

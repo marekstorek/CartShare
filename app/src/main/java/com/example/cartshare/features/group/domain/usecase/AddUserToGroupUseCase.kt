@@ -1,6 +1,6 @@
 package com.example.cartshare.features.group.domain.usecase
 
-import com.example.cartshare.core.domain.model.User
+import com.example.cartshare.features.auth.domain.model.User
 import com.example.cartshare.features.group.domain.repository.GroupRepository
 
 class AddUserToGroupUseCase(private val groupRepository: GroupRepository) {

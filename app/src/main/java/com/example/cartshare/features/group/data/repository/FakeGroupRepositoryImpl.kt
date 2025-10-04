@@ -2,7 +2,7 @@ package com.example.cartshare.features.group.data.repository
 
 import com.example.cartshare.core.data.FakeRepoDelays
 import com.example.cartshare.core.data.MockData
-import com.example.cartshare.core.domain.model.User
+import com.example.cartshare.features.auth.domain.model.User
 import com.example.cartshare.features.group.domain.model.Group
 import com.example.cartshare.features.group.domain.model.ShoppingListItem
 import com.example.cartshare.features.group.domain.repository.GroupRepository
