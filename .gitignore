@@ -16,3 +16,4 @@ local.properties
 .idea/
 *.iws
 *.ipr
+app/google-services.json
